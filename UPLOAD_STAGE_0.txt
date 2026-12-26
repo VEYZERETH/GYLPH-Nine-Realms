@@ -1,0 +1,26 @@
+GYLPH — STAGE 0 FOUNDATION PACK
+Repository: VEYZERETH/GYLPH-Nine-Realms
+Branch: main
+
+UPLOAD THESE FILES WITHOUT CHANGING THEIR FOLDER PATHS:
+
+1. PROJECT_STATUS.md
+2. docs/PROJECT_DECISION_REGISTER.md
+3. docs/world/REALM_I_GEOGRAPHY_REGISTER.md
+4. docs/engineering/TECHNICAL_FOUNDATION_REVIEW.md
+5. docs/engineering/BUILD_AND_TEST_WORKFLOW.md
+
+PHONE UPLOAD STEPS
+1. Download and extract this ZIP on your phone.
+2. Open the GYLPH-Nine-Realms repository on GitHub.
+3. Use Add file / Upload files.
+4. Select the five files listed above from the extracted folder.
+5. Preserve the docs/ folder structure. GitHub will create the folders from the selected file paths if the upload flow supports folder selection. If it does not, create the three folders first, then upload each markdown file into its specified path.
+6. Commit to main with the message:
+   "docs(stage 0): add project foundation and decision registers"
+
+IMPORTANT
+- This is documentation only. It does not contain gameplay code.
+- Do not upload the ZIP itself as a repository file.
+- Do not replace or delete any of the existing starter files.
+- Leave the old GYLPH-Integration-Lab repository untouched.
