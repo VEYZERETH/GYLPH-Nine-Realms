@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>GYLPH Engine Benchmark — Babylon.js</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#111827;--line:#29364a;--gold:#e0b85c;--muted:#9ba8bb;--green:#67d7a1;--red:#ff7f88}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;color:#eef2f8}
+#renderCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+.top{position:fixed;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+.brand,.status{background:#0d1421ef;border:1px solid var(--line);border-radius:12px;padding:9px 12px;backdrop-filter:blur(12px);pointer-events:auto}
+.brand b{display:block;color:var(--gold);letter-spacing:.12em;font-size:12px}.brand small{color:var(--muted);font-size:11px}.status{font-size:11px;text-align:right;color:var(--muted);max-width:48vw}.status strong{color:var(--green)}
+.panel{position:fixed;left:10px;right:10px;bottom:10px;max-height:47vh;overflow:auto;background:#0d1421f2;border:1px solid var(--line);border-radius:16px;padding:12px;backdrop-filter:blur(14px);box-shadow:0 12px 42px #0008;overscroll-behavior:contain}
+.panel h2{font-size:13px;margin:0 0 8px;color:var(--gold);letter-spacing:.04em}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field{min-width:0;background:#131e2e;border:1px solid #26354a;border-radius:10px;padding:8px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.field select,.field input[type=range]{width:100%}.field select{background:#0a111c;color:#f4f6fa;border:1px solid #34445d;border-radius:7px;padding:8px;min-height:36px;font-size:12px}.rangeRow{display:flex;align-items:center;gap:8px}.rangeRow input{flex:1;min-width:0}.rangeRow output{font-size:11px;color:var(--gold);min-width:34px;text-align:right}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.btn{border:1px solid #394b64;background:#1a2940;color:#eef2f8;padding:9px 11px;border-radius:9px;font-size:12px;font-weight:650;min-height:36px}.btn.primary{background:#6b5120;border-color:#ac8738;color:#fff3d0}.btn:disabled{opacity:.45}.checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}.checks label{display:flex;gap:6px;align-items:center;font-size:11px;color:#c5cfdd}.checks input{accent-color:#d4a84e;width:15px;height:15px}
+.metrics{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.metric{background:#131e2e;border:1px solid #26354a;padding:6px 9px;border-radius:8px;font-size:11px;color:var(--muted)}.metric b{color:#eef2f8;font-variant-numeric:tabular-nums}.note{font-size:10px;color:var(--muted);line-height:1.45;margin-top:8px}.error{color:var(--red);font-size:11px;white-space:pre-wrap}.report{width:100%;min-height:70px;background:#080f1a;color:#d5deeb;border:1px solid #34445d;border-radius:8px;padding:8px;font:10px ui-monospace,monospace;margin-top:7px}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#080b12ef;z-index:5;padding:20px;text-align:center}#loading .card{width:min(420px,100%);background:#111827;border:1px solid var(--line);border-radius:16px;padding:18px}#loadTitle{font-weight:700;margin-bottom:8px}#loadText{font-size:12px;color:var(--muted)}#bar{height:6px;background:#27364b;border-radius:99px;margin:12px 0;overflow:hidden}#progress{height:100%;width:0;background:var(--gold);transition:width .15s}
+@media(min-width:800px){.panel{right:auto;width:420px;max-height:calc(100vh - 105px);bottom:12px}.top{left:12px;right:12px}.status{max-width:350px}}
+@media(max-width:420px){.panel{max-height:50vh;padding:10px}.field{padding:7px}.btn{padding:8px 9px}.brand small{font-size:10px}}
+</style>
+<script src="https://cdn.babylonjs.com/v9.40.0/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/v9.40.0/loaders/babylonjs.loaders.min.js"></script>
+</head>
+<body>
+<canvas id="renderCanvas" aria-label="Babylon.js 3D character benchmark"></canvas>
+<div class="top"><div class="brand"><b>GYLPH · BABYLON.JS</b><small>Engine benchmark · v9.40.0 · WebGL 2 baseline</small></div><div class="status" id="status">Waiting to initialise…</div></div>
+<section class="panel">
+  <h2>CHARACTER & ANIMATION TEST</h2>
+  <div class="grid">
+    <div class="field"><label for="clip">Animation clip</label><select id="clip" disabled><option>Waiting for model…</option></select></div>
+    <div class="field"><label for="speed">Playback speed</label><div class="rangeRow"><input id="speed" type="range" min="0.25" max="1.75" step="0.05" value="1"><output id="speedOut">1.00×</output></div></div>
+    <div class="field"><label for="zoom">Camera distance</label><div class="rangeRow"><input id="zoom" type="range" min="0.65" max="2.8" step="0.05" value="1"><output id="zoomOut">1.00×</output></div></div>
+    <div class="field"><label for="offset">Marker local offset (X)</label><div class="rangeRow"><input id="offset" type="range" min="-0.25" max="0.25" step="0.01" value="0"><output id="offsetOut">0.00</output></div></div>
+  </div>
+  <div class="actions"><button class="btn primary" id="play" disabled>Play selected</button><button class="btn" id="pause" disabled>Pause</button><button class="btn" id="home">Reset camera</button><button class="btn" id="marker" disabled>Attach test marker</button></div>
+  <div class="field"><label for="bone">Rig joint for marker</label><select id="bone" disabled><option>Waiting for skeleton…</option></select></div>
+  <h2 style="margin-top:10px">60-SECOND DEVICE TEST</h2>
+  <div class="actions"><button class="btn primary" id="runTest">Start 60-second test</button><button class="btn" id="copyReport">Copy report</button></div>
+  <div class="checks">
+    <label><input type="checkbox" id="checkModel"> Model visible</label>
+    <label><input type="checkbox" id="checkClips"> Clips play correctly</label>
+    <label><input type="checkbox" id="checkTouch"> Touch orbit/zoom works</label>
+    <label><input type="checkbox" id="checkMarker"> Marker follows selected joint</label>
+  </div>
+  <div class="metrics"><div class="metric">FPS <b id="fps">—</b></div><div class="metric">Load <b id="loadTime">—</b></div><div class="metric">Clips <b id="clipCount">—</b></div><div class="metric">Joints <b id="jointCount">—</b></div><div class="metric">Test <b id="timer">Not started</b></div></div>
+  <div class="note">Drag across the 3D view to orbit; pinch to zoom. Try several different animation clips, including combat movements. Add a marker to a joint and switch clips to see whether it remains attached. Keep this page open in the foreground during the 60-second FPS test.</div>
+  <div class="error" id="error"></div>
+  <textarea class="report" id="report" readonly aria-label="Benchmark report">Benchmark report will appear here.</textarea>
+</section>
+<div id="loading"><div class="card"><div id="loadTitle">Preparing Babylon.js benchmark</div><div id="loadText">Initialising WebGL 2…</div><div id="bar"><div id="progress"></div></div></div></div>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('renderCanvas');
+const loadStarted=performance.now();
+const state={engine:null,scene:null,camera:null,modelRoot:null,groups:[],bones:[],marker:null,markerNode:null,loadSeconds:null,fps:0,measurement:null};
+function status(message,ok=false){$('status').innerHTML=ok?`<strong>${message}</strong>`:message;}
+function fail(message){$('error').textContent=message;$('loadText').textContent='Unable to load the model';status('Benchmark failed');console.error(message);}
+function hideLoading(){$('loading').style.display='none';}
+function boundsFor(meshes){
+ let min=new BABYLON.Vector3(Infinity,Infinity,Infinity),max=new BABYLON.Vector3(-Infinity,-Infinity,-Infinity),found=false;
+ for(const mesh of meshes){
+  if(!mesh||mesh.isDisposed?.()||!mesh.getBoundingInfo)continue;
+  mesh.computeWorldMatrix(true);
+  const box=mesh.getBoundingInfo().boundingBox;
+  if(!box)continue;
+  min=BABYLON.Vector3.Minimize(min,box.minimumWorld);max=BABYLON.Vector3.Maximize(max,box.maximumWorld);found=true;
+ }
+ return found?{min,max,size:max.subtract(min),center:min.add(max).scale(0.5)}:null;
+}
+function refreshCamera(){if(state.camera&&state.baseRadius)state.camera.radius=state.baseRadius*Number($('zoom').value);}
+function updateReport(){
+ const checks=['checkModel','checkClips','checkTouch','checkMarker'].map(id=>`${$(id).checked?'PASS':'NOT CONFIRMED'}: ${$(id).parentElement.textContent.trim()}`);
+ const result=state.measurement?.result;
+ const lines=[
+  'GYLPH ENGINE BENCHMARK — BABYLON.JS 9.40.0',
+  `Model load: ${state.loadSeconds==null?'not completed':state.loadSeconds.toFixed(2)+' s'}`,
+  `Animation groups: ${state.groups.length}`,
+  `Detected rig joints: ${state.bones.length}`,
+  `Current FPS display: ${state.fps||'not available'}`,
+  `60-second test: ${result?`average ${result.averageFps.toFixed(1)} FPS; 95th-percentile frame ${result.p95FrameMs.toFixed(1)} ms; ${result.frames} frames`:'not completed'}`,
+  `Screen: ${screen.width}x${screen.height}; viewport ${innerWidth}x${innerHeight}; DPR ${window.devicePixelRatio||1}`,
+  `Device memory: ${navigator.deviceMemory||'not exposed by browser'}`,
+  `WebGL2: ${!!canvas.getContext('webgl2')}; WebGPU API available: ${!!navigator.gpu}`,
+  `User agent: ${navigator.userAgent}`,
+  'Manual checks:',...checks
+ ];
+ $('report').value=lines.join('\n');
+}
+
+async function main(){
+ if(!window.BABYLON)throw new Error('Babylon.js did not load from its CDN. Check your internet connection and reload this page.');
+ const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true},true);
+ state.engine=engine;
+ const scene=new BABYLON.Scene(engine);
+ state.scene=scene;
+ scene.clearColor=new BABYLON.Color4(0.025,0.035,0.06,1);
+ scene.ambientColor=new BABYLON.Color3(0.3,0.32,0.38);
+ const camera=new BABYLON.ArcRotateCamera('BenchmarkCamera',Math.PI/2,Math.PI/2.35,5,new BABYLON.Vector3(0,1.03,0),scene);
+ camera.attachControl(canvas,true);camera.wheelPrecision=55;camera.pinchPrecision=80;camera.panningSensibility=0;camera.lowerRadiusLimit=1.0;camera.upperRadiusLimit=40;
+ state.camera=camera;state.baseRadius=5;
+ const hemi=new BABYLON.HemisphericLight('HemiLight',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=1.0;hemi.groundColor=new BABYLON.Color3(0.16,0.17,0.22);
+ const key=new BABYLON.DirectionalLight('KeyLight',new BABYLON.Vector3(-0.45,-1,-0.55),scene);key.position=new BABYLON.Vector3(4,7,5);key.intensity=1.55;
+ const rim=new BABYLON.DirectionalLight('RimLight',new BABYLON.Vector3(0.6,-0.55,0.7),scene);rim.position=new BABYLON.Vector3(-4,4,-5);rim.intensity=0.7;
+ status('Loading approved v6 character…');
+ const modelUrl=new URL('./GYLPH_Master_Character_v6.glb',window.location.href).href;
+ const result=await BABYLON.SceneLoader.ImportMeshAsync(null,'./','GYLPH_Master_Character_v6.glb',scene,(event)=>{
+  if(event.lengthComputable){const pct=Math.round(event.loaded/event.total*100);$('progress').style.width=pct+'%';$('loadText').textContent=`Downloading character… ${pct}%`;}
+  else $('loadText').textContent=`Downloading character… ${(event.loaded/1048576).toFixed(1)} MB`;
+ });
+ if(!result.meshes?.length)throw new Error('The GLB loaded but Babylon.js found no meshes.');
+ const candidates=[...new Set([...(result.transformNodes||[]),...(result.meshes||[])])];
+ const roots=candidates.filter(node=>!node.parent);
+ const modelRoot=new BABYLON.TransformNode('GYLPH_Benchmark_Root',scene);
+ roots.forEach(node=>{node.parent=modelRoot;});
+ state.modelRoot=modelRoot;
+ let bounds=boundsFor(result.meshes);
+ if(bounds&&bounds.size.y>0.001){
+  modelRoot.scaling.setAll(2.15/bounds.size.y);
+  modelRoot.computeWorldMatrix(true);
+  bounds=boundsFor(result.meshes);
+  if(bounds){modelRoot.position.x-=bounds.center.x;modelRoot.position.z-=bounds.center.z;modelRoot.position.y-=bounds.min.y;}
+ }
+ modelRoot.computeWorldMatrix(true);
+ const finalBounds=boundsFor(result.meshes);
+ const size=finalBounds?.size||new BABYLON.Vector3(1,2.15,1);
+ camera.target=new BABYLON.Vector3(0,size.y*0.48,0);
+ const maxDim=Math.max(size.x,size.y,size.z);
+ state.baseRadius=Math.max(2.8,maxDim*2.45);camera.radius=state.baseRadius;camera.lowerRadiusLimit=maxDim*0.35;camera.upperRadiusLimit=maxDim*12;
+ const ground=BABYLON.MeshBuilder.CreateGround('BenchmarkFloor',{width:16,height:16,subdivisions:24},scene);
+ ground.position.y=-0.015;
+ const groundMat=new BABYLON.StandardMaterial('FloorMaterial',scene);groundMat.diffuseColor=new BABYLON.Color3(0.055,0.075,0.11);groundMat.specularColor=new BABYLON.Color3(0.08,0.08,0.08);ground.material=groundMat;
+
+ state.groups=result.animationGroups||[];
+ const boneMap=new Map();
+ for(const skeleton of (result.skeletons||[]))for(const bone of (skeleton.bones||[])){
+  const node=bone.getTransformNode?.();if(node&&bone.name)boneMap.set(bone.name,node);
+ }
+ state.bones=[...boneMap.entries()].map(([name,node])=>({name,node}));
+ $('clip').innerHTML='';
+ state.groups.forEach((group,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=`${String(i+1).padStart(2,'0')} · ${group.name||'Unnamed animation'}`;$('clip').appendChild(option);});
+ $('clip').disabled=!state.groups.length;$('play').disabled=!state.groups.length;$('pause').disabled=!state.groups.length;
+ $('bone').innerHTML='';state.bones.forEach(({name},i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=name;$('bone').appendChild(option);});
+ $('bone').disabled=!state.bones.length;$('marker').disabled=!state.bones.length;
+ const preferred=state.bones.findIndex(b=>/spine|chest|torso/i.test(b.name));if(preferred>=0)$('bone').value=String(preferred);
+ if(state.groups.length){state.groups[0].start(true,1.0);$('clip').value='0';}
+ state.loadSeconds=(performance.now()-loadStarted)/1000;
+ $('loadTime').textContent=state.loadSeconds.toFixed(1)+'s';$('clipCount').textContent=String(state.groups.length);$('jointCount').textContent=String(state.bones.length);
+ status(`Model loaded · ${state.groups.length} animation groups · ${state.bones.length} joints`,true);
+ $('loadText').textContent='Character loaded';$('progress').style.width='100%';hideLoading();updateReport();
+}
+
+$('clip').addEventListener('change',()=>{const selected=state.groups[Number($('clip').value)];if(!selected)return;state.groups.forEach(g=>g.stop());selected.start(true,Number($('speed').value));$('pause').textContent='Pause';});
+$('play').addEventListener('click',()=>{const selected=state.groups[Number($('clip').value)];if(!selected)return;state.groups.forEach(g=>g.stop());selected.start(true,Number($('speed').value));$('pause').textContent='Pause';});
+$('pause').addEventListener('click',()=>{const selected=state.groups[Number($('clip').value)];if(!selected)return;if(selected.isPlaying){selected.pause();$('pause').textContent='Resume';}else{selected.play(true);$('pause').textContent='Pause';}});
+$('speed').addEventListener('input',()=>{$('speedOut').textContent=Number($('speed').value).toFixed(2)+'×';const selected=state.groups[Number($('clip').value)];if(selected)selected.speedRatio=Number($('speed').value);});
+$('zoom').addEventListener('input',()=>{$('zoomOut').textContent=Number($('zoom').value).toFixed(2)+'×';refreshCamera();});
+$('home').addEventListener('click',()=>{$('zoom').value=1;$('zoomOut').textContent='1.00×';state.camera.alpha=Math.PI/2;state.camera.beta=Math.PI/2.35;refreshCamera();});
+$('offset').addEventListener('input',()=>{$('offsetOut').textContent=Number($('offset').value).toFixed(2);if(state.marker)state.marker.position.x=Number($('offset').value);});
+$('marker').addEventListener('click',()=>{
+ const joint=state.bones[Number($('bone').value)];if(!joint)return;
+ if(state.marker)state.marker.dispose();
+ const marker=BABYLON.MeshBuilder.CreateSphere('Attachment_Benchmark_Marker',{diameter:0.15,segments:12},state.scene);
+ const mat=new BABYLON.StandardMaterial('MarkerMaterial',state.scene);mat.diffuseColor=new BABYLON.Color3(1,0.62,0.06);mat.emissiveColor=new BABYLON.Color3(0.5,0.18,0.01);marker.material=mat;
+ marker.parent=joint.node;marker.position.set(Number($('offset').value),0,0);state.marker=marker;state.markerNode=joint.name;$('checkMarker').checked=false;updateReport();
+});
+
+state.engine.runRenderLoop(()=>{
+ const now=performance.now();
+ if(state.measurement?.active){const m=state.measurement;m.frames++;m.framesMs.push(now-m.lastFrame);m.lastFrame=now;const remain=Math.max(0,60-(now-m.start)/1000);$('timer').textContent=Math.ceil(remain)+'s';if(remain<=0){m.active=false;const elapsed=(now-m.start)/1000;const sorted=[...m.framesMs].sort((a,b)=>a-b);const p95=sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length*0.95))]:0;m.result={averageFps:m.frames/Math.max(elapsed,0.001),p95FrameMs:p95,frames:m.frames};$('timer').textContent='Complete';$('runTest').textContent='Run again';$('runTest').disabled=false;updateReport();}}
+ state.scene.render();
+});
+let fpsFrames=0,fpsStart=performance.now();
+state.engine.onEndFrameObservable.add(()=>{fpsFrames++;const now=performance.now();if(now-fpsStart>=1000){state.fps=fpsFrames*1000/(now-fpsStart);$('fps').textContent=String(Math.round(state.fps));fpsFrames=0;fpsStart=now;}});
+$('runTest').addEventListener('click',()=>{state.measurement={active:true,start:performance.now(),lastFrame:performance.now(),frames:0,framesMs:[],result:null};$('timer').textContent='60s';$('runTest').textContent='Testing…';$('runTest').disabled=true;$('report').value='60-second test in progress. Keep the browser tab open and in the foreground.';});
+$('copyReport').addEventListener('click',async()=>{updateReport();try{await navigator.clipboard.writeText($('report').value);$('copyReport').textContent='Copied';setTimeout(()=>$('copyReport').textContent='Copy report',1500);}catch(e){$('report').focus();$('report').select();$('copyReport').textContent='Select report text';}});
+['checkModel','checkClips','checkTouch','checkMarker'].forEach(id=>$(id).addEventListener('change',updateReport));
+window.addEventListener('resize',()=>state.engine?.resize());
+
+main().catch(error=>fail(error?.stack||error?.message||String(error)));
+})();
+</script>
+</body>
+</html>

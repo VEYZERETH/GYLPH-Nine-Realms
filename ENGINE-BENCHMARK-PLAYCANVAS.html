@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>GYLPH Engine Benchmark — PlayCanvas</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#111827;--line:#29364a;--gold:#e0b85c;--muted:#9ba8bb;--green:#67d7a1;--red:#ff7f88}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;color:#eef2f8}
+#application{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+.top{position:fixed;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+.brand,.status{background:#0d1421eF;border:1px solid var(--line);border-radius:12px;padding:9px 12px;backdrop-filter:blur(12px);pointer-events:auto}
+.brand b{display:block;color:var(--gold);letter-spacing:.12em;font-size:12px}.brand small{color:var(--muted);font-size:11px}.status{font-size:11px;text-align:right;color:var(--muted);max-width:48vw}.status strong{color:var(--green)}
+.panel{position:fixed;left:10px;right:10px;bottom:10px;max-height:47vh;overflow:auto;background:#0d1421f2;border:1px solid var(--line);border-radius:16px;padding:12px;backdrop-filter:blur(14px);box-shadow:0 12px 42px #0008;overscroll-behavior:contain}
+.panel h2{font-size:13px;margin:0 0 8px;color:var(--gold);letter-spacing:.04em}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field{min-width:0;background:#131e2e;border:1px solid #26354a;border-radius:10px;padding:8px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.field select,.field input[type=range]{width:100%}.field select{background:#0a111c;color:#f4f6fa;border:1px solid #34445d;border-radius:7px;padding:8px;min-height:36px;font-size:12px}.rangeRow{display:flex;align-items:center;gap:8px}.rangeRow input{flex:1;min-width:0}.rangeRow output{font-size:11px;color:var(--gold);min-width:34px;text-align:right}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.btn{border:1px solid #394b64;background:#1a2940;color:#eef2f8;padding:9px 11px;border-radius:9px;font-size:12px;font-weight:650;min-height:36px}.btn.primary{background:#6b5120;border-color:#ac8738;color:#fff3d0}.btn:disabled{opacity:.45}.checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}.checks label{display:flex;gap:6px;align-items:center;font-size:11px;color:#c5cfdd}.checks input{accent-color:#d4a84e;width:15px;height:15px}
+.metrics{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.metric{background:#131e2e;border:1px solid #26354a;padding:6px 9px;border-radius:8px;font-size:11px;color:var(--muted)}.metric b{color:#eef2f8;font-variant-numeric:tabular-nums}.note{font-size:10px;color:var(--muted);line-height:1.45;margin-top:8px}.error{color:var(--red);font-size:11px;white-space:pre-wrap}.report{width:100%;min-height:70px;background:#080f1a;color:#d5deeb;border:1px solid #34445d;border-radius:8px;padding:8px;font:10px ui-monospace,monospace;margin-top:7px}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#080b12eF;z-index:5;padding:20px;text-align:center}#loading .card{width:min(420px,100%);background:#111827;border:1px solid var(--line);border-radius:16px;padding:18px}#loadTitle{font-weight:700;margin-bottom:8px}#loadText{font-size:12px;color:var(--muted)}#bar{height:6px;background:#27364b;border-radius:99px;margin:12px 0;overflow:hidden}#progress{height:100%;width:0;background:var(--gold);transition:width .15s}
+@media(min-width:800px){.panel{right:auto;width:420px;max-height:calc(100vh - 105px);bottom:12px}.top{left:12px;right:12px}.status{max-width:350px}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.panel{max-height:50vh;padding:10px}.field{padding:7px}.btn{padding:8px 9px}.brand small{font-size:10px}}
+</style>
+</head>
+<body>
+<canvas id="application" aria-label="PlayCanvas 3D character benchmark"></canvas>
+<div class="top"><div class="brand"><b>GYLPH · PLAYCANVAS</b><small>Engine benchmark · v2.25.0 · WebGL 2 baseline</small></div><div class="status" id="status">Waiting to initialise…</div></div>
+<section class="panel">
+  <h2>CHARACTER & ANIMATION TEST</h2>
+  <div class="grid">
+    <div class="field"><label for="clip">Animation clip</label><select id="clip" disabled><option>Waiting for model…</option></select></div>
+    <div class="field"><label for="speed">Playback speed</label><div class="rangeRow"><input id="speed" type="range" min="0.25" max="1.75" step="0.05" value="1"><output id="speedOut">1.00×</output></div></div>
+    <div class="field"><label for="yaw">Camera orbit</label><div class="rangeRow"><input id="yaw" type="range" min="-180" max="180" step="1" value="35"><output id="yawOut">35°</output></div></div>
+    <div class="field"><label for="zoom">Camera distance</label><div class="rangeRow"><input id="zoom" type="range" min="0.65" max="2.8" step="0.05" value="1"><output id="zoomOut">1.00×</output></div></div>
+  </div>
+  <div class="actions"><button class="btn primary" id="play" disabled>Play selected</button><button class="btn" id="pause" disabled>Pause</button><button class="btn" id="home">Reset camera</button><button class="btn" id="marker" disabled>Attach test marker</button></div>
+  <div class="grid">
+    <div class="field"><label for="bone">Rig joint for marker</label><select id="bone" disabled><option>Waiting for skeleton…</option></select></div>
+    <div class="field"><label>Marker local offset</label><div class="rangeRow"><input id="offset" type="range" min="-0.25" max="0.25" step="0.01" value="0"><output id="offsetOut">0.00</output></div></div>
+  </div>
+  <h2 style="margin-top:10px">60-SECOND DEVICE TEST</h2>
+  <div class="actions"><button class="btn primary" id="runTest">Start 60-second test</button><button class="btn" id="copyReport">Copy report</button></div>
+  <div class="checks">
+    <label><input type="checkbox" id="checkModel"> Model visible</label>
+    <label><input type="checkbox" id="checkClips"> Clips play correctly</label>
+    <label><input type="checkbox" id="checkTouch"> Touch orbit/zoom works</label>
+    <label><input type="checkbox" id="checkMarker"> Marker follows selected joint</label>
+  </div>
+  <div class="metrics"><div class="metric">FPS <b id="fps">—</b></div><div class="metric">Load <b id="loadTime">—</b></div><div class="metric">Clips <b id="clipCount">—</b></div><div class="metric">Joints <b id="jointCount">—</b></div><div class="metric">Test <b id="timer">Not started</b></div></div>
+  <div class="note">Drag across the 3D view to orbit; use the two sliders for a second camera-control option. Try several different animation clips, including combat movements. Add a marker to a joint and switch clips to see whether it remains attached. Keep this page open in the foreground during the 60-second FPS test.</div>
+  <div class="error" id="error"></div>
+  <textarea class="report" id="report" readonly aria-label="Benchmark report">Benchmark report will appear here.</textarea>
+</section>
+<div id="loading"><div class="card"><div id="loadTitle">Preparing PlayCanvas benchmark</div><div id="loadText">Initialising WebGL 2…</div><div id="bar"><div id="progress"></div></div></div></div>
+<script type="module">
+import * as pc from 'https://cdn.jsdelivr.net/npm/playcanvas@2.25.0/build/playcanvas.mjs';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('application');
+const loadStarted = performance.now();
+const state = { app:null, model:null, clips:[], bones:[], marker:null, markerBone:null, yaw:35*Math.PI/180, pitch:0.11, radius:5.0, targetY:1.03, baseRadius:5.0, loadSeconds:null, fps:0, frameTime:0, measurement:null, fpsFrames:0, fpsStart:performance.now() };
+
+function status(message, ok=false){ $('status').innerHTML = ok ? `<strong>${message}</strong>` : message; }
+function fail(message){ $('error').textContent = message; $('loadText').textContent='Unable to load the model'; status('Benchmark failed'); console.error(message); }
+function hideLoading(){ $('loading').style.display='none'; }
+function escapeHtml(value){ return String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function refreshCamera(){
+  const camera=state.camera;
+  if(!camera) return;
+  const radius=state.baseRadius*Number($('zoom').value);
+  const x=Math.sin(state.yaw)*Math.cos(state.pitch)*radius;
+  const y=state.targetY+Math.sin(state.pitch)*radius;
+  const z=Math.cos(state.yaw)*Math.cos(state.pitch)*radius;
+  camera.setPosition(x,y,z); camera.lookAt(0,state.targetY,0);
+}
+function updateReport(){
+  const checks=['checkModel','checkClips','checkTouch','checkMarker'].map(id=>`${$(id).checked?'PASS':'NOT CONFIRMED'}: ${$(id).parentElement.textContent.trim()}`);
+  const measurement=state.measurement?.result;
+  const lines=[
+    'GYLPH ENGINE BENCHMARK — PLAYCANVAS 2.25.0',
+    `Model load: ${state.loadSeconds==null?'not completed':state.loadSeconds.toFixed(2)+' s'}`,
+    `Animation clips: ${state.clips.length}`,
+    `Detected rig joints: ${state.bones.length}`,
+    `Current FPS display: ${state.fps||'not available'}`,
+    `60-second test: ${measurement?`average ${measurement.averageFps.toFixed(1)} FPS; 95th-percentile frame ${measurement.p95FrameMs.toFixed(1)} ms; ${measurement.frames} frames`:'not completed'}`,
+    `Screen: ${screen.width}x${screen.height}; viewport ${innerWidth}x${innerHeight}; DPR ${window.devicePixelRatio||1}`,
+    `Device memory: ${navigator.deviceMemory||'not exposed by browser'}`,
+    `WebGL2: ${!!canvas.getContext('webgl2')}; WebGPU API available: ${!!navigator.gpu}`,
+    `User agent: ${navigator.userAgent}`,
+    'Manual checks:',...checks
+  ];
+  $('report').value=lines.join('\n');
+}
+
+try {
+  const device=await pc.createGraphicsDevice(canvas,{deviceTypes:[pc.DEVICETYPE_WEBGL2]});
+  device.maxPixelRatio=Math.min(window.devicePixelRatio||1,1.5);
+  const options=new pc.AppOptions();
+  options.graphicsDevice=device;
+  options.componentSystems=[pc.RenderComponentSystem,pc.CameraComponentSystem,pc.LightComponentSystem,pc.AnimComponentSystem];
+  options.resourceHandlers=[pc.ContainerHandler,pc.TextureHandler];
+  const app=new pc.AppBase(canvas);
+  app.init(options);
+  app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
+  app.setCanvasResolution(pc.RESOLUTION_AUTO);
+  window.addEventListener('resize',()=>app.resizeCanvas());
+  app.scene.ambientLight=new pc.Color(0.45,0.48,0.56);
+  app.start();
+  state.app=app;
+
+  const camera=new pc.Entity('BenchmarkCamera');
+  camera.addComponent('camera',{clearColor:new pc.Color(0.025,0.035,0.06),fov:42,nearClip:0.01,farClip:100});
+  app.root.addChild(camera); state.camera=camera;
+  const key=new pc.Entity('KeyLight');
+  key.addComponent('light',{type:'directional',intensity:1.65,castShadows:true,shadowBias:0.2,normalOffsetBias:0.05});
+  key.setEulerAngles(42,28,0); app.root.addChild(key);
+  const fill=new pc.Entity('FillLight');
+  fill.addComponent('light',{type:'omni',intensity:0.7,range:8});
+  fill.setPosition(-2,2,3); app.root.addChild(fill);
+  const floorMaterial=new pc.StandardMaterial();
+  floorMaterial.diffuse=new pc.Color(0.055,0.075,0.11); floorMaterial.roughness=0.95; floorMaterial.update();
+  const floor=new pc.Entity('BenchmarkFloor');
+  floor.addComponent('render',{type:'plane',material:floorMaterial}); floor.setLocalScale(12,1,12); floor.setPosition(0,-0.015,0); app.root.addChild(floor);
+  refreshCamera();
+
+  const modelUrl=new URL('./GYLPH_Master_Character_v6.glb',window.location.href).href;
+  const asset=new pc.Asset('GYLPH_Master_Character_v6','container',{url:modelUrl});
+  asset.on('error',(err)=>fail(`Could not load ${modelUrl}\n${err?.message||err||'Unknown asset error'}`));
+  await new Promise((resolve,reject)=>{
+    asset.ready(resolve);
+    app.assets.add(asset);
+    app.assets.load(asset);
+    asset.on('error',(err)=>reject(err||new Error('Asset load failed')));
+  });
+  if(!asset.resource) throw new Error('The GLB downloaded but did not produce a container resource.');
+  const character=asset.resource.instantiateRenderEntity({castShadows:true});
+  character.name='GYLPH_Master_Character_v6';
+  app.root.addChild(character);
+  state.model=character;
+  character.addComponent('anim',{activate:false});
+
+  const rawClips=(asset.resource.animations||[]).map(a=>({name:a.resource?.name||a.name,track:a.resource})).filter(a=>a.name&&a.track);
+  state.clips=rawClips;
+  rawClips.forEach((entry)=>character.anim.assignAnimation(entry.name,entry.track));
+  character.anim.speed=1;
+  if(rawClips.length){ character.anim.playing=true; character.anim.baseLayer.play(rawClips[0].name); }
+
+  // Center and scale the actual loaded rig using the render mesh world bounds.
+  requestAnimationFrame(()=>{
+    try {
+      character.syncHierarchy();
+      const instances=[];
+      character.forEach(node=>{ if(node.render?.meshInstances) instances.push(...node.render.meshInstances); });
+      let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity;
+      for(const mi of instances){
+        const b=mi.aabb; if(!b?.center||!b?.halfExtents) continue;
+        minX=Math.min(minX,b.center.x-b.halfExtents.x); maxX=Math.max(maxX,b.center.x+b.halfExtents.x);
+        minY=Math.min(minY,b.center.y-b.halfExtents.y); maxY=Math.max(maxY,b.center.y+b.halfExtents.y);
+        minZ=Math.min(minZ,b.center.z-b.halfExtents.z); maxZ=Math.max(maxZ,b.center.z+b.halfExtents.z);
+      }
+      let height=maxY-minY;
+      if(Number.isFinite(height)&&height>0.001){
+        const scale=2.15/height;
+        character.setLocalScale(scale,scale,scale);
+        character.setPosition(-((minX+maxX)/2)*scale,-minY*scale,-((minZ+maxZ)/2)*scale);
+        state.targetY=1.03;
+        state.baseRadius=Math.max(2.8,Math.max((maxX-minX),(maxZ-minZ),height)*2.45);
+        refreshCamera();
+      }
+    } catch(e){ console.warn('Automatic model framing was skipped:',e); }
+  });
+
+  const boneMap=new Map();
+  character.forEach(node=>{
+    for(const mi of (node.render?.meshInstances||[])){
+      const joints=mi.skinInstance?.bones||[];
+      for(const joint of joints) if(joint?.name) boneMap.set(joint.name,joint);
+    }
+  });
+  state.bones=[...boneMap.entries()].map(([name,node])=>({name,node}));
+  $('clip').innerHTML='';
+  rawClips.forEach((entry,i)=>{ const option=document.createElement('option'); option.value=String(i); option.textContent=`${String(i+1).padStart(2,'0')} · ${entry.name}`; $('clip').appendChild(option); });
+  $('clip').disabled=!rawClips.length; $('play').disabled=!rawClips.length; $('pause').disabled=!rawClips.length;
+  $('bone').innerHTML='';
+  state.bones.forEach(({name},i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=name;$('bone').appendChild(option);});
+  $('bone').disabled=!state.bones.length; $('marker').disabled=!state.bones.length;
+  const preferred=state.bones.findIndex(b=>/spine|chest|torso/i.test(b.name)); if(preferred>=0)$('bone').value=String(preferred);
+  state.loadSeconds=(performance.now()-loadStarted)/1000;
+  $('loadTime').textContent=state.loadSeconds.toFixed(1)+'s';
+  $('clipCount').textContent=String(rawClips.length); $('jointCount').textContent=String(state.bones.length);
+  status(`Model loaded · ${rawClips.length} clips · ${state.bones.length} joints`,true);
+  $('loadText').textContent='Character loaded'; $('progress').style.width='100%'; hideLoading();
+  updateReport();
+} catch(error) {
+  fail(error?.stack||error?.message||String(error));
+}
+
+$('clip').addEventListener('change',()=>{
+  if(!state.model?.anim||!state.clips.length)return;
+  const chosen=state.clips[Number($('clip').value)];
+  state.model.anim.playing=true; state.model.anim.baseLayer.transition(chosen.name,0.3);
+});
+$('play').addEventListener('click',()=>{if(!state.model?.anim)return; const chosen=state.clips[Number($('clip').value)]; state.model.anim.playing=true; state.model.anim.baseLayer.play(chosen.name);});
+$('pause').addEventListener('click',()=>{if(!state.model?.anim)return; state.model.anim.playing=!state.model.anim.playing; $('pause').textContent=state.model.anim.playing?'Pause':'Resume';});
+$('speed').addEventListener('input',()=>{ $('speedOut').textContent=Number($('speed').value).toFixed(2)+'×'; if(state.model?.anim)state.model.anim.speed=Number($('speed').value); });
+$('yaw').addEventListener('input',()=>{state.yaw=Number($('yaw').value)*Math.PI/180;$('yawOut').textContent=$('yaw').value+'°';refreshCamera();});
+$('zoom').addEventListener('input',()=>{ $('zoomOut').textContent=Number($('zoom').value).toFixed(2)+'×';refreshCamera();});
+$('home').addEventListener('click',()=>{$('yaw').value=35;$('zoom').value=1;$('yawOut').textContent='35°';$('zoomOut').textContent='1.00×';state.yaw=35*Math.PI/180;refreshCamera();});
+$('offset').addEventListener('input',()=>{ $('offsetOut').textContent=Number($('offset').value).toFixed(2); if(state.marker)state.marker.setLocalPosition(Number($('offset').value),0,0); });
+$('marker').addEventListener('click',()=>{
+  if(!state.bones.length)return;
+  const selected=state.bones[Number($('bone').value)]; if(!selected)return;
+  if(state.marker)state.marker.destroy();
+  const marker=new pc.Entity('Attachment_Benchmark_Marker');
+  const material=new pc.StandardMaterial(); material.diffuse=new pc.Color(1,0.64,0.08); material.emissive=new pc.Color(0.55,0.24,0.015); material.update();
+  marker.addComponent('render',{type:'sphere',material});
+  selected.node.addChild(marker); marker.setLocalScale(0.075,0.075,0.075); marker.setLocalPosition(Number($('offset').value),0,0);
+  state.marker=marker;state.markerBone=selected.name;$('checkMarker').checked=false;updateReport();
+});
+
+let pointer=null;
+canvas.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;state.yaw-=dx*0.008;state.pitch=Math.max(-0.45,Math.min(0.72,state.pitch+dy*0.006));$('yaw').value=String(Math.round(state.yaw*180/Math.PI));$('yawOut').textContent=$('yaw').value+'°';refreshCamera();});
+function endPointer(e){if(pointer?.id===e.pointerId)pointer=null;}
+canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('lostpointercapture',endPointer);
+
+function finishMeasurement(){
+  const m=state.measurement;if(!m||!m.active)return;
+  m.active=false;const elapsed=(performance.now()-m.start)/1000;const sorted=[...m.framesMs].sort((a,b)=>a-b);
+  const p95=sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length*0.95))]:0;
+  m.result={averageFps:m.frames/Math.max(elapsed,0.001),p95FrameMs:p95,frames:m.frames};
+  $('timer').textContent='Complete';$('runTest').textContent='Run again';updateReport();
+}
+$('runTest').addEventListener('click',()=>{
+  state.measurement={active:true,start:performance.now(),frames:0,framesMs:[],result:null};
+  $('timer').textContent='60s';$('runTest').textContent='Testing…';$('runTest').disabled=true;
+  $('report').value='60-second test in progress. Keep the browser tab open and in the foreground.';
+});
+$('copyReport').addEventListener('click',async()=>{updateReport();try{await navigator.clipboard.writeText($('report').value);$('copyReport').textContent='Copied';setTimeout(()=>$('copyReport').textContent='Copy report',1500);}catch(e){$('report').focus();$('report').select();$('copyReport').textContent='Select report text';}});
+['checkModel','checkClips','checkTouch','checkMarker'].forEach(id=>$(id).addEventListener('change',updateReport));
+
+if(state.app){
+  let last=performance.now(),fpsFrames=0,fpsStart=last;
+  state.app.on('update',()=>{
+    const now=performance.now(),frameMs=now-last;last=now;
+    fpsFrames++;
+    if(now-fpsStart>=1000){state.fps=fpsFrames*1000/(now-fpsStart);$('fps').textContent=String(Math.round(state.fps));fpsFrames=0;fpsStart=now;}
+    const m=state.measurement;
+    if(m?.active){m.frames++;m.framesMs.push(frameMs);const remain=Math.max(0,60-(now-m.start)/1000);$('timer').textContent=Math.ceil(remain)+'s';if(remain<=0){finishMeasurement();$('runTest').disabled=false;}}
+  });
+}
+</script>
+</body>
+</html>
