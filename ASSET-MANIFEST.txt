@@ -1,0 +1,17 @@
+GYLPH NEW REPOSITORY STARTER v1.0
+Prepared: 2026-12-26
+
+Files:
+- GYLPH_Master_Character_v6.glb (16,202,476 bytes)
+- GYLPH-Character-Animation-Preview.html
+- MASTER_BUILD_ROADMAP.md
+- PROJECT_VISION.md
+- REPOSITORY_MIGRATION.md
+- MODEL_ASSET_CARD.md
+- README.md
+- START-HERE-PHONE.txt
+
+SHA-256 GYLPH_Master_Character_v6.glb:
+04360bb705205850021d008ea1b0dc710a8d5a870b349dfa5054440b5874b8c9
+
+No old gameplay runtime scripts are included intentionally.
