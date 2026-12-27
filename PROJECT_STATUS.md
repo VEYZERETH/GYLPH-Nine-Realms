@@ -2,39 +2,43 @@
 
 **Repository:** `VEYZERETH/GYLPH-Nine-Realms`  
 **Default branch:** `main`  
-**Current stage:** Stage 0 — Project reset, audit and build discipline  
-**Status:** Clean documentation and asset scaffold; no gameplay runtime has been created in this repository yet.
+**Current stage:** Stage 0 — Technical foundation and production workflow  
+**Foundation package:** 0.1.0
 
-## What is in this repository
+## Approved technical direction
 
-- The approved v6 GLB character asset.
-- A standalone browser animation preview.
-- The master build roadmap and project vision.
-- Repository migration and asset reference documentation.
+- **Runtime:** PlayCanvas Engine 2.25.0.
+- **Language:** TypeScript.
+- **Build tool:** Vite.
+- **Initial graphics baseline:** WebGL 2.
+- **Preview/deployment:** GitHub Actions and GitHub Pages.
+- **Target:** Browser-first, mobile-supported 3D game.
 
-## What we are doing first
+PlayCanvas was selected after the owner tested the actual v6 GLB on an Android phone: the model appeared and selected animations played. The earlier benchmark reported approximately 4.9 average FPS. The owner described the animation playback as normal/slightly slow rather than visibly stuttering. The number remains a performance warning; it is not proof of the engine's final performance or a final acceptance target.
 
-1. Lock the requirements and record unresolved decisions without guessing.
-2. Reconcile Realm I geography from the actual design documents before fixing map positions.
-3. Benchmark a suitable browser 3D runtime with the approved character on the target mobile device.
-4. Establish the initial project structure, automated checks, preview deployment and rollback method.
-5. Only after Stage 0 passes, begin Stage 1: rig, back equipment, draw/sheath and locomotion.
+## Repository assets retained
 
-## Project boundary
+- `GYLPH_Master_Character_v6.glb` — approved v6 character asset.
+- `GYLPH-Character-Animation-Preview.html` — standalone asset preview.
+- Master roadmap, vision, decision register, geography register and production workflow documents.
+- Engine benchmark pages and report template.
 
-The old `GYLPH-Integration-Lab` repository remains untouched as a reference and recovery source. Its prototype gameplay scripts are not being copied into this repository as the new foundation.
+The old `GYLPH-Integration-Lab` repository remains untouched as a backup/reference. Its interdependent prototype gameplay scripts are not the new foundation.
 
-Only features supported by approved project documents or the user's direct decisions belong in the build. New ideas must be labelled as recommendations and kept out of implementation until approved.
+## Stage 0 progress
 
-## Stage 0 completion status
+- [x] New repository established and checked.
+- [x] Approved v6 character asset and design references retained.
+- [x] Actual GLB/animation benchmark run by the owner.
+- [x] PlayCanvas Engine 2.25.0 selected.
+- [x] Revised production sequence documented in `BUILD_SEQUENCE.md`.
+- [ ] TypeScript/Vite application passes GitHub Actions build.
+- [ ] GitHub Pages preview deploys.
+- [ ] Published preview is checked on the owner's Android device.
+- [ ] Rollback procedure is verified.
 
-- [x] New repository verified.
-- [x] Approved v6 character and starter design documents present.
-- [x] Clean-start status recorded.
-- [ ] Canonical requirement decisions reviewed.
-- [ ] Realm I geography register reconciled.
-- [ ] 3D runtime benchmark completed on target device.
-- [ ] Runtime architecture and project structure approved.
-- [ ] Build, test, deploy and rollback workflow verified.
+## Current implementation boundary
 
-No gameplay system is marked complete in this clean repository.
+The first foundation scene is diagnostic only: camera, light, ground and a rotating marker. It is not a game map or a character prototype. No old prototype runtime has been migrated. The v6 GLB remains at the repository root and will be integrated in Stage 1 under the revised sequence: **Character and animation foundation**.
+
+No gameplay feature is marked complete in this clean repository merely because it exists in older prototype code or in the design documents.

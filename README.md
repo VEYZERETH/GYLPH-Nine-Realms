@@ -1,41 +1,60 @@
 # GYLPH — The Nine Realms
 
-**A clean restart of the GYLPH game project.**
+**Foundation version:** 0.1.0  
+**Runtime:** PlayCanvas Engine 2.25.0  
+**Application:** TypeScript + Vite  
+**Initial graphics baseline:** WebGL 2
 
-This repository is the new development home for GYLPH. It is not a continuation of the old Tabletop Troopers integration prototype. We are rebuilding the game foundation in deliberate stages while preserving approved design decisions and the existing character asset.
+This is the first runnable application foundation for the clean GYLPH repository. The current scene is a deliberately small diagnostic scene. It is not the Human Kingdom map, a character controller, or a playable game level.
 
-## What is carried forward
+## What this foundation includes
 
-- `GYLPH_Master_Character_v6.glb` — the approved character model and its embedded animation clips.
-- `GYLPH-Character-Animation-Preview.html` — a standalone browser preview for inspecting the GLB and its animations.
-- `MASTER_BUILD_ROADMAP.md` — the ordered development plan from project reset through release.
-- `PROJECT_VISION.md` — the current high-level game vision and approved design rules.
-- `REPOSITORY_MIGRATION.md` — what was retained, what was deliberately not migrated, and the safe old-repository retirement sequence.
+- A standalone PlayCanvas Engine application using the approved 2.25.0 version.
+- A WebGL 2-first graphics-device setup.
+- A minimal scene with a camera, directional light, ground and rotating diagnostic marker.
+- Runtime diagnostics for renderer, frame rate, canvas dimensions and device pixel ratio.
+- TypeScript checks and a Vite production build.
+- GitHub Actions build and GitHub Pages deployment workflow.
+- Relative asset paths so the app can run under the repository's GitHub Pages URL.
 
-## What is deliberately not carried forward
+## What it deliberately does not include
 
-The old prototype's `game.js`, custom WebGL renderer, `logic.js`, `inventory.js`, `input.js`, `combat.js`, `world.js`, `martial.js`, `aura.js`, `vehicles.js`, and related runtime scripts are **not** the new project's foundation. They are retained only in the old repository/recovery archive for reference. They contain intertwined prototype logic and incomplete systems that should not be mistaken for finished GYLPH features.
+- No copied prototype gameplay scripts.
+- No temporary replacement character or rig.
+- No weapon or Jetpack models.
+- No movement, combat, inventory, flight, map or multiplayer systems.
+- No server or database. Those are introduced only when the approved architecture requires them.
 
-## Current project status
+The approved `GYLPH_Master_Character_v6.glb` and animation preview remain unchanged at the repository root.
 
-- Project repository: clean restart scaffold.
-- Character asset: retained; inspect it using the preview page.
-- Runtime/gameplay code: not yet rebuilt in this repository.
-- Current active stage: Stage 0 — project reset, requirements lock, technical foundation and test workflow.
-- First playable development milestone after Stage 0: Stage 1 — character rig, Jetpack/sword attachments, draw/sheath and locomotion.
+## Build environment
 
-## Preview the character
+- Node.js 22.16.0 (or a compatible Node 22 release at least 22.12.0)
+- npm
 
-Open `GYLPH-Character-Animation-Preview.html` from the deployed repository. The preview loads `./GYLPH_Master_Character_v6.glb` from the same repository root. It requires an internet connection because the preview imports Three.js from a CDN.
+Commands for a development machine:
 
-## Development discipline
+```bash
+npm install
+npm run typecheck
+npm run build
+npm run dev
+```
 
-1. Follow the roadmap in order. Do not mix unrelated stages.
-2. Preserve user-approved decisions. Label new suggestions as suggestions until approved.
-3. Inspect the current complete source before modifying a subsystem.
-4. Deliver complete replacement files with exact repository paths. No fragile patch installers.
-5. Run syntax, unit, asset and integration checks before packaging.
-6. Distinguish automated checks from real in-game/mobile visual verification.
-7. Do not mark a feature complete until its acceptance checks pass.
+The current architecture decisions and revised stage order are recorded in `STAGE0_DECISIONS_ADDENDUM.md` and `BUILD_SEQUENCE.md`. The owner does not need to run these commands on the phone. GitHub Actions performs the build after the files are committed to `main`.
 
-The first build is a vertical slice, not the whole MMO. It should establish a reliable character, camera, input, animation, world-rendering and save foundation before content volume expands.
+## GitHub Pages setup
+
+In the repository, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source if it is not already selected. The workflow at `.github/workflows/deploy.yml` then builds the project and publishes `dist/` after pushes to `main`.
+
+The published project URL should be:
+
+`https://veyzereth.github.io/GYLPH-Nine-Realms/`
+
+## Stage 0 verification still required
+
+A successful GitHub Actions build is the first automated gate. The owner must then open the published URL on the target Android phone and confirm that the diagnostic scene appears, the status reads `Running`, and the renderer reports `WEBGL2`. The FPS readout is diagnostic only; the final mobile performance target has not yet been approved.
+
+## Rollback
+
+GitHub commits are the rollback points. To restore a known working version, use the repository's commit history and revert the foundation commit through GitHub. Do not delete the old `GYLPH-Integration-Lab` repository; it remains a separate backup/reference project.

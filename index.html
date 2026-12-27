@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#090d14" />
+    <meta name="description" content="GYLPH: The Nine Realms — PlayCanvas foundation preview." />
+    <title>GYLPH — The Nine Realms</title>
+  </head>
+  <body>
+    <main id="app-shell">
+      <canvas id="application" aria-label="GYLPH PlayCanvas foundation scene"></canvas>
+
+      <header class="topbar">
+        <div class="brand-lockup">
+          <span class="brand-mark">G</span>
+          <div>
+            <div class="brand-name">GYLPH</div>
+            <div class="brand-subtitle">THE NINE REALMS</div>
+          </div>
+        </div>
+        <div class="build-label">
+          <span class="status-dot"></span>
+          FOUNDATION PREVIEW · 0.1.0
+        </div>
+      </header>
+
+      <section class="scene-label" aria-live="polite">
+        <p class="eyebrow">STAGE 0 · ENGINE FOUNDATION</p>
+        <h1>Runtime online</h1>
+        <p id="engine-status" class="status-message">Starting PlayCanvas…</p>
+      </section>
+
+      <aside class="diagnostics" aria-live="polite">
+        <div class="diagnostics-heading">RUNTIME DIAGNOSTICS</div>
+        <div class="diagnostics-grid">
+          <div><span>ENGINE</span><strong id="engine-value">PlayCanvas 2.25.0</strong></div>
+          <div><span>RENDERER</span><strong id="renderer-value">Initialising</strong></div>
+          <div><span>FPS</span><strong id="fps-value">—</strong></div>
+          <div><span>CANVAS</span><strong id="canvas-value">—</strong></div>
+          <div><span>DEVICE PIXEL RATIO</span><strong id="dpr-value">—</strong></div>
+          <div><span>SCENE</span><strong id="scene-value">Waiting</strong></div>
+        </div>
+        <p class="diagnostics-note">This is a lightweight engine test scene, not the playable world.</p>
+      </aside>
+
+      <div id="boot-error" class="boot-error" role="alert" hidden></div>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
