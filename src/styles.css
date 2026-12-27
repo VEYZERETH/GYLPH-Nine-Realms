@@ -203,6 +203,101 @@ body {
   white-space: nowrap;
 }
 
+/* Reference animation player */
+
+.reference-clip-panel {
+  margin-top: 12px;
+  border-top: 1px solid rgba(194, 207, 225, .13);
+  padding-top: 10px;
+}
+
+.reference-clip-panel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  list-style-position: inside;
+  color: #e1bc78;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.reference-clip-panel summary strong {
+  color: #dce4ee;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-align: right;
+}
+
+.reference-clip-controls {
+  display: grid;
+  gap: 9px;
+  margin-top: 11px;
+}
+
+.reference-clip-controls label {
+  color: #8997a8;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.reference-clip-controls select {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid rgba(194, 207, 225, .2);
+  border-radius: 8px;
+  background: #101722;
+  color: #e6ebf2;
+  font: inherit;
+  font-size: 11px;
+}
+
+.reference-clip-controls select:disabled {
+  opacity: .5;
+}
+
+.reference-clip-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.reference-clip-actions button {
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid rgba(224, 185, 104, .4);
+  border-radius: 8px;
+  background: rgba(214, 174, 98, .12);
+  color: #f0d49c;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reference-clip-actions button:last-child {
+  border-color: rgba(194, 207, 225, .2);
+  background: rgba(255, 255, 255, .04);
+  color: #c8d2df;
+}
+
+.reference-clip-actions button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.reference-clip-status {
+  margin: 0;
+  color: #9ba7b6;
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 /* Skeleton inspection */
 
 .skeleton-report {
@@ -334,10 +429,12 @@ body {
     font-size: 10px;
   }
 
+  .reference-clip-panel summary,
   .skeleton-report summary {
     font-size: 8px;
   }
 
+  .reference-clip-panel summary strong,
   .skeleton-report summary strong {
     font-size: 9px;
   }
