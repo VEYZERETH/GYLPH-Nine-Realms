@@ -1,4 +1,5 @@
 import {
+  AnimComponentSystem,
   AppBase,
   AppOptions,
   CameraComponentSystem,
@@ -12,13 +13,27 @@ import {
   TextureHandler
 } from 'playcanvas';
 
-import { loadCharacter } from './character/loadCharacter';
-import type { SkeletonInspection } from './character/inspectSkeleton';
-import { createFoundationScene } from './scene/createFoundationScene';
+import {
+  loadCharacter
+} from './character/loadCharacter';
+
+import type {
+  LoadedCharacter
+} from './character/loadCharacter';
+
+import type {
+  SkeletonInspection
+} from './character/inspectSkeleton';
+
+import {
+  createFoundationScene
+} from './scene/createFoundationScene';
+
 import './styles.css';
 
 const ENGINE_VERSION = '2.25.0';
 const MAX_PIXEL_RATIO = 1.5;
+const REFERENCE_TRANSITION_SECONDS = 0.35;
 
 const canvas = document.querySelector<HTMLCanvasElement>(
   '#application'
@@ -58,6 +73,26 @@ const skeletonSummary = document.querySelector<HTMLElement>(
 
 const skeletonBoneList = document.querySelector<HTMLOListElement>(
   '#skeleton-bone-list'
+);
+
+const referenceClipSelect = document.querySelector<HTMLSelectElement>(
+  '#reference-clip-select'
+);
+
+const referencePlayButton = document.querySelector<HTMLButtonElement>(
+  '#reference-play-button'
+);
+
+const referencePauseButton = document.querySelector<HTMLButtonElement>(
+  '#reference-pause-button'
+);
+
+const referenceClipSummary = document.querySelector<HTMLElement>(
+  '#reference-clip-summary'
+);
+
+const referenceClipStatus = document.querySelector<HTMLElement>(
+  '#reference-clip-status'
 );
 
 const bootError = document.querySelector<HTMLElement>(
@@ -149,6 +184,138 @@ function renderSkeletonReport(
   list.replaceChildren(...entries);
 }
 
+function setupReferenceClipPlayer(
+  character: LoadedCharacter,
+  select: HTMLSelectElement,
+  playButton: HTMLButtonElement,
+  pauseButton: HTMLButtonElement,
+  summary: HTMLElement,
+  status: HTMLElement
+): void {
+  const clips = character.referenceClips;
+
+  select.replaceChildren();
+
+  const animation = character.entity.anim;
+  const layer = animation?.baseLayer;
+
+  if (!animation || !layer) {
+    throw new Error(
+      'The reference animation component is unavailable.'
+    );
+  }
+
+  if (clips.length === 0) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = 'No reference clips found';
+
+    select.append(option);
+    select.disabled = true;
+
+    playButton.disabled = true;
+    pauseButton.disabled = true;
+
+    summary.textContent = 'No clips available';
+    status.textContent = 'No embedded animation tracks were found.';
+
+    return;
+  }
+
+  for (const clip of clips) {
+    const option = document.createElement('option');
+
+    option.value = clip.stateName;
+
+    option.textContent =
+      `${clip.displayName} · ${clip.durationSeconds.toFixed(2)}s`;
+
+    select.append(option);
+  }
+
+  select.disabled = false;
+  playButton.disabled = false;
+  pauseButton.disabled = true;
+
+  summary.textContent =
+    `${clips.length} references · paused`;
+
+  status.textContent =
+    'Choose a clip and preview it. Switching clips cross-fades over 0.35 seconds. These are reference animations only.';
+
+  let activeStateName: string | null = null;
+
+  playButton.addEventListener('click', () => {
+    const selected = clips.find(
+      (clip) => clip.stateName === select.value
+    );
+
+    if (!selected) {
+      status.textContent = 'Select a valid reference clip.';
+      return;
+    }
+
+    const currentAnimation = character.entity.anim;
+    const currentLayer = currentAnimation?.baseLayer;
+
+    if (!currentAnimation || !currentLayer) {
+      status.textContent =
+        'The animation component is unavailable.';
+
+      return;
+    }
+
+    currentAnimation.playing = true;
+
+    if (
+      activeStateName === null ||
+      activeStateName === selected.stateName
+    ) {
+      currentLayer.play(selected.stateName);
+    } else {
+      currentLayer.transition(
+        selected.stateName,
+        REFERENCE_TRANSITION_SECONDS
+      );
+    }
+
+    activeStateName = selected.stateName;
+
+    pauseButton.disabled = false;
+
+    summary.textContent =
+      `${clips.length} references · playing`;
+
+    status.textContent =
+      `Previewing: ${selected.displayName} · ` +
+      `${selected.durationSeconds.toFixed(2)} seconds · ` +
+      'reference only';
+  });
+
+  pauseButton.addEventListener('click', () => {
+    const currentAnimation = character.entity.anim;
+
+    if (!currentAnimation) {
+      return;
+    }
+
+    currentAnimation.playing = false;
+
+    pauseButton.disabled = true;
+
+    summary.textContent =
+      `${clips.length} references · paused`;
+
+    const activeClip = clips.find(
+      (clip) => clip.stateName === activeStateName
+    );
+
+    status.textContent = activeClip
+      ? `Paused: ${activeClip.displayName}`
+      : 'Animation preview paused.';
+  });
+}
+
 function showBootError(error: unknown): void {
   const message =
     error instanceof Error ? error.message : String(error);
@@ -221,6 +388,31 @@ async function startFoundation(): Promise<void> {
     '#skeleton-bone-list'
   );
 
+  const clipSelect = requireElement(
+    referenceClipSelect,
+    '#reference-clip-select'
+  );
+
+  const clipPlayButton = requireElement(
+    referencePlayButton,
+    '#reference-play-button'
+  );
+
+  const clipPauseButton = requireElement(
+    referencePauseButton,
+    '#reference-pause-button'
+  );
+
+  const clipSummary = requireElement(
+    referenceClipSummary,
+    '#reference-clip-summary'
+  );
+
+  const clipStatus = requireElement(
+    referenceClipStatus,
+    '#reference-clip-status'
+  );
+
   status.textContent = 'Creating WebGL 2 graphics device…';
 
   const device = await createGraphicsDevice(targetCanvas, {
@@ -236,16 +428,17 @@ async function startFoundation(): Promise<void> {
     MAX_PIXEL_RATIO
   );
 
-  // Register only the systems and asset handlers
-  // required by the current character inspection stage.
   const options = new AppOptions();
 
   options.graphicsDevice = device;
 
+  // Register the modern animation system alongside
+  // the existing character inspection systems.
   options.componentSystems = [
     RenderComponentSystem,
     CameraComponentSystem,
-    LightComponentSystem
+    LightComponentSystem,
+    AnimComponentSystem
   ];
 
   options.resourceHandlers = [
@@ -260,8 +453,6 @@ async function startFoundation(): Promise<void> {
   app.setCanvasFillMode(FILLMODE_FILL_WINDOW);
   app.setCanvasResolution(RESOLUTION_AUTO);
 
-  // Create the character inspection environment.
-  // The previous rotating diagnostic cube is removed.
   createFoundationScene(app);
 
   const updateDiagnostics = (): void => {
@@ -311,31 +502,33 @@ async function startFoundation(): Promise<void> {
 
   scene.textContent = 'Loading character';
 
-  // Load and inspect the approved v6 GLB.
-  // Embedded animation clips are not assigned or played.
   const loadedCharacter = await loadCharacter(app);
 
   const metrics = loadedCharacter.metrics;
   const skeletonInspection =
     loadedCharacter.skeletonInspection;
 
-  // Populate the visible skeleton inspection report.
   renderSkeletonReport(
     skeletonInspection,
     reportSummary,
     reportList
   );
 
-  // Print the complete skeleton report to the browser console too.
+  setupReferenceClipPlayer(
+    loadedCharacter,
+    clipSelect,
+    clipPlayButton,
+    clipPauseButton,
+    clipSummary,
+    clipStatus
+  );
+
   console.group('[GYLPH] Skeleton inspection');
 
-  console.info(
-    'Skeleton summary:',
-    {
-      boneCount: skeletonInspection.boneCount,
-      uniqueBoneCount: skeletonInspection.uniqueBoneCount
-    }
-  );
+  console.info('Skeleton summary:', {
+    boneCount: skeletonInspection.boneCount,
+    uniqueBoneCount: skeletonInspection.uniqueBoneCount
+  });
 
   console.table(
     skeletonInspection.bones.map((bone) => ({
@@ -365,7 +558,7 @@ async function startFoundation(): Promise<void> {
   fps.textContent = 'Measuring…';
 
   console.info(
-    '[GYLPH] Original embedded animations retained as reference data only.'
+    '[GYLPH] Embedded clips are available for reference preview only.'
   );
 }
 
