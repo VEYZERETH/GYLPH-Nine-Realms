@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#090d14" />
     <meta
       name="description"
-      content="GYLPH: The Nine Realms — Character and skeleton inspection."
+      content="GYLPH: The Nine Realms — Character and animation inspection."
     />
     <title>GYLPH — The Nine Realms</title>
   </head>
@@ -86,9 +86,63 @@
           </div>
         </div>
 
+        <details
+          id="reference-clip-panel"
+          class="reference-clip-panel"
+        >
+          <summary>
+            <span>REFERENCE ANIMATION PLAYER</span>
+
+            <strong id="reference-clip-summary">
+              Waiting for clips…
+            </strong>
+          </summary>
+
+          <div class="reference-clip-controls">
+            <label for="reference-clip-select">
+              SELECT REFERENCE CLIP
+            </label>
+
+            <select
+              id="reference-clip-select"
+              disabled
+            >
+              <option value="">
+                Loading animation references…
+              </option>
+            </select>
+
+            <div class="reference-clip-actions">
+              <button
+                id="reference-play-button"
+                type="button"
+                disabled
+              >
+                Preview selected
+              </button>
+
+              <button
+                id="reference-pause-button"
+                type="button"
+                disabled
+              >
+                Pause
+              </button>
+            </div>
+
+            <p
+              id="reference-clip-status"
+              class="reference-clip-status"
+            >
+              Reference clips are not the final GYLPH animation library.
+            </p>
+          </div>
+        </details>
+
         <details id="skeleton-report" class="skeleton-report">
           <summary>
             <span>SKELETON INSPECTION</span>
+
             <strong id="skeleton-summary">
               Waiting for character…
             </strong>
