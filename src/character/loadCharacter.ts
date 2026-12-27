@@ -108,7 +108,18 @@ export function loadCharacter(
       (error, asset) => {
         if (error) {
           reject(
-            new Error(`Failed to load the character GLB: ${String(error)}`)
+            new Error(
+              `Failed to load the character GLB: ${String(error)}`
+            )
+          );
+          return;
+        }
+
+        if (!asset) {
+          reject(
+            new Error(
+              'The character loader returned no asset.'
+            )
           );
           return;
         }
@@ -124,7 +135,6 @@ export function loadCharacter(
             );
           }
 
-          // Create the complete model hierarchy.
           character = resource.instantiateRenderEntity({
             castShadows: false
           });
@@ -133,7 +143,6 @@ export function loadCharacter(
 
           app.root.addChild(character);
 
-          // Enable animation playback on the character hierarchy.
           const anim = character.addComponent('anim', {
             activate: true,
             speed: 1
@@ -145,7 +154,6 @@ export function loadCharacter(
             );
           }
 
-          // Register every embedded animation as an individual state.
           const clips: CharacterClipInfo[] = [];
 
           let clipIndex = 0;
@@ -175,7 +183,6 @@ export function loadCharacter(
             clipIndex += 1;
           }
 
-          // Calculate the model's actual dimensions.
           app.root.syncHierarchy();
 
           const originalBounds = collectBounds(character);
@@ -183,7 +190,6 @@ export function loadCharacter(
           const originalHeight =
             originalBounds.maxY - originalBounds.minY;
 
-          // Normalize the inspection model to 2.15 scene units.
           const scale = TARGET_CHARACTER_HEIGHT / originalHeight;
 
           character.setLocalScale(scale, scale, scale);
@@ -192,7 +198,6 @@ export function loadCharacter(
 
           const scaledBounds = collectBounds(character);
 
-          // Centre the model horizontally and place its feet at ground level.
           character.setPosition(
             -(scaledBounds.minX + scaledBounds.maxX) / 2,
             -scaledBounds.minY,
@@ -201,7 +206,6 @@ export function loadCharacter(
 
           app.root.syncHierarchy();
 
-          // Inspect meshes, unique materials and skeleton bones.
           const renderComponents = character.findComponents(
             'render'
           ) as unknown as RenderInspection[];
@@ -225,8 +229,8 @@ export function loadCharacter(
             }
           }
 
-          // Start with the first available embedded animation.
-          if (clips.length > 0) {
+          // Start the first clip only when the animation layer exists.
+          if (clips.length > 0 && anim.baseLayer) {
             anim.baseLayer.transition(
               clips[0].stateName,
               0.15
