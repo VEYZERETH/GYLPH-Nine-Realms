@@ -1,7 +1,8 @@
-
 import { AppBase, Entity } from 'playcanvas';
 
 import characterModelUrl from '../../GYLPH_Master_Character_v6.glb?url';
+
+import { inspectSkeleton } from './inspectSkeleton';
 
 const TARGET_CHARACTER_HEIGHT = 2.15;
 
@@ -10,9 +11,6 @@ interface MeshInstanceInspection {
     center: { x: number; y: number; z: number };
     halfExtents: { x: number; y: number; z: number };
   };
-  skinInstance?: {
-    bones: Array<{ name: string }>;
-  } | null;
   material?: unknown;
 }
 
@@ -48,6 +46,7 @@ export interface LoadedCharacter {
   entity: Entity;
   referenceClips: CharacterClipInfo[];
   metrics: CharacterMetrics;
+  skeletonInspection: ReturnType<typeof inspectSkeleton>;
 }
 
 function collectBounds(character: Entity): ModelBounds {
@@ -87,7 +86,14 @@ function collectBounds(character: Entity): ModelBounds {
     );
   }
 
-  return { minX, minY, minZ, maxX, maxY, maxZ };
+  return {
+    minX,
+    minY,
+    minZ,
+    maxX,
+    maxY,
+    maxZ
+  };
 }
 
 export function loadCharacter(
@@ -131,11 +137,22 @@ export function loadCharacter(
           app.root.addChild(character);
           app.root.syncHierarchy();
 
+          // Measure the original runtime model bounds.
           const originalBounds = collectBounds(character);
 
           const originalHeight =
             originalBounds.maxY - originalBounds.minY;
 
+          if (
+            !Number.isFinite(originalHeight) ||
+            originalHeight <= 0
+          ) {
+            throw new Error(
+              'The character has an invalid original height.'
+            );
+          }
+
+          // Normalize the character to the target height.
           const scale = TARGET_CHARACTER_HEIGHT / originalHeight;
 
           character.setLocalScale(scale, scale, scale);
@@ -151,6 +168,11 @@ export function loadCharacter(
           );
 
           app.root.syncHierarchy();
+
+          // Inspect the final positioned skeleton.
+          // Synchronizing the hierarchy first ensures current
+          // world positions are recorded.
+          const skeletonInspection = inspectSkeleton(character);
 
           // Record embedded clips for inspection only.
           // They are not assigned to an animation component
@@ -173,12 +195,11 @@ export function loadCharacter(
             });
           }
 
-          // Inspect skeleton, meshes and materials.
+          // Inspect mesh and material information.
           const renderComponents = character.findComponents(
             'render'
           ) as unknown as RenderInspection[];
 
-          const boneNames = new Set<string>();
           const materials = new Set<unknown>();
 
           let meshCount = 0;
@@ -190,13 +211,10 @@ export function loadCharacter(
               if (mesh.material) {
                 materials.add(mesh.material);
               }
-
-              for (const bone of mesh.skinInstance?.bones ?? []) {
-                boneNames.add(bone.name);
-              }
             }
           }
 
+          // Measure the final runtime bounds.
           const finalBounds = collectBounds(character);
 
           const metrics: CharacterMetrics = {
@@ -205,14 +223,15 @@ export function loadCharacter(
             depth: finalBounds.maxZ - finalBounds.minZ,
             meshCount,
             materialCount: materials.size,
-            boneCount: boneNames.size,
+            boneCount: skeletonInspection.uniqueBoneCount,
             referenceClipCount: referenceClips.length
           };
 
           resolve({
             entity: character,
             referenceClips,
-            metrics
+            metrics,
+            skeletonInspection
           });
         } catch (loadError) {
           character?.destroy();
