@@ -1,4 +1,5 @@
 import { AppBase, Entity } from 'playcanvas';
+import type { AnimTrack } from 'playcanvas';
 
 import characterModelUrl from '../../GYLPH_Master_Character_v6.glb?url';
 
@@ -28,6 +29,7 @@ interface ModelBounds {
 }
 
 export interface CharacterClipInfo {
+  stateName: string;
   displayName: string;
   durationSeconds: number;
 }
@@ -127,7 +129,6 @@ export function loadCharacter(
         try {
           const resource = asset.resource;
 
-          // Instantiate the original v6 skinned model.
           character = resource.instantiateRenderEntity({
             castShadows: false
           });
@@ -137,7 +138,6 @@ export function loadCharacter(
           app.root.addChild(character);
           app.root.syncHierarchy();
 
-          // Measure the original runtime model bounds.
           const originalBounds = collectBounds(character);
 
           const originalHeight =
@@ -152,7 +152,6 @@ export function loadCharacter(
             );
           }
 
-          // Normalize the character to the target height.
           const scale = TARGET_CHARACTER_HEIGHT / originalHeight;
 
           character.setLocalScale(scale, scale, scale);
@@ -160,7 +159,6 @@ export function loadCharacter(
 
           const scaledBounds = collectBounds(character);
 
-          // Centre the character and align its feet with the ground.
           character.setPosition(
             -(scaledBounds.minX + scaledBounds.maxX) / 2,
             -scaledBounds.minY,
@@ -170,14 +168,17 @@ export function loadCharacter(
           app.root.syncHierarchy();
 
           // Inspect the final positioned skeleton.
-          // Synchronizing the hierarchy first ensures current
-          // world positions are recorded.
           const skeletonInspection = inspectSkeleton(character);
 
-          // Record embedded clips for inspection only.
-          // They are not assigned to an animation component
-          // and none of them are played.
+          // Collect embedded clips as reference-only tracks.
+          // Generated state names are unique and safe to use
+          // in the PlayCanvas animation state graph.
           const referenceClips: CharacterClipInfo[] = [];
+
+          const referenceTracks: Array<{
+            stateName: string;
+            track: AnimTrack;
+          }> = [];
 
           for (const animationAsset of resource.animations) {
             const track = animationAsset.resource;
@@ -186,13 +187,55 @@ export function loadCharacter(
               continue;
             }
 
+            const clipNumber = referenceClips.length + 1;
+
+            const stateName =
+              `Reference_${String(clipNumber).padStart(2, '0')}`;
+
+            const displayName =
+              track.name ||
+              animationAsset.name ||
+              `Reference ${clipNumber}`;
+
             referenceClips.push({
-              displayName:
-                track.name ||
-                animationAsset.name ||
-                `Reference ${referenceClips.length + 1}`,
+              stateName,
+              displayName,
               durationSeconds: track.duration
             });
+
+            referenceTracks.push({
+              stateName,
+              track
+            });
+          }
+
+          // Register the modern Anim component.
+          // It remains inactive until the user chooses a clip.
+          if (referenceTracks.length > 0) {
+            character.addComponent('anim', {
+              activate: false,
+              speed: 1
+            });
+
+            const animationComponent = character.anim;
+
+            if (!animationComponent) {
+              throw new Error(
+                'Could not initialise the character animation component.'
+              );
+            }
+
+            // Register every embedded clip as a separate state.
+            // No clip is played automatically.
+            for (const referenceTrack of referenceTracks) {
+              animationComponent.assignAnimation(
+                referenceTrack.stateName,
+                referenceTrack.track,
+                undefined,
+                1,
+                true
+              );
+            }
           }
 
           // Inspect mesh and material information.
@@ -214,7 +257,6 @@ export function loadCharacter(
             }
           }
 
-          // Measure the final runtime bounds.
           const finalBounds = collectBounds(character);
 
           const metrics: CharacterMetrics = {
