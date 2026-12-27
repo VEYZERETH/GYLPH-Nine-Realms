@@ -1,4 +1,3 @@
-
 interface Vector3Data {
   x: number;
   y: number;
@@ -49,12 +48,32 @@ function copyVector(value: Vector3Data): Vector3Data {
   };
 }
 
-function getDepth(bone: BoneNode): number {
+/**
+ * Calculates depth relative to the skin skeleton.
+ *
+ * Only ancestors that belong to the skin's bone list
+ * contribute to the depth.
+ *
+ * This prevents Armature and other container nodes
+ * above the skeleton root from affecting the result.
+ *
+ * Expected result:
+ * Hips = 0
+ * Spine = 1
+ * Chest = 2
+ */
+function getSkeletonDepth(
+  bone: BoneNode,
+  skeletonBones: Set<BoneNode>
+): number {
   let depth = 0;
   let current: BoneNode | null = bone.parent;
 
   while (current) {
-    depth += 1;
+    if (skeletonBones.has(current)) {
+      depth += 1;
+    }
+
     current = current.parent;
   }
 
@@ -70,6 +89,7 @@ export function inspectSkeleton(
     'render'
   ) as RenderComponentData[];
 
+  // Collect unique skeleton bones across all render components.
   const uniqueBones = new Map<string, BoneNode>();
 
   for (const component of components) {
@@ -90,18 +110,29 @@ export function inspectSkeleton(
 
   const bones = Array.from(uniqueBones.values());
 
+  // Use the actual bone objects to identify skeleton ancestors.
+  const skeletonBoneSet = new Set<BoneNode>(bones);
+
+  // Generate the complete inspection record.
   const records: SkeletonBoneRecord[] = bones.map(
     (bone, index) => ({
       index,
       name: bone.name,
       parentName: bone.parent?.name ?? null,
-      depth: getDepth(bone),
+
+      depth: getSkeletonDepth(
+        bone,
+        skeletonBoneSet
+      ),
+
       localPosition: copyVector(
         bone.getLocalPosition()
       ),
+
       worldPosition: copyVector(
         bone.getPosition()
       ),
+
       localRotation: copyVector(
         bone.getLocalEulerAngles()
       )
