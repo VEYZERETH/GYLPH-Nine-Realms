@@ -5,16 +5,10 @@ import characterModelUrl from '../../GYLPH_Master_Character_v6.glb?url';
 
 const TARGET_CHARACTER_HEIGHT = 2.15;
 
-interface Vector3Like {
-  x: number;
-  y: number;
-  z: number;
-}
-
 interface MeshInstanceInspection {
   aabb: {
-    center: Vector3Like;
-    halfExtents: Vector3Like;
+    center: { x: number; y: number; z: number };
+    halfExtents: { x: number; y: number; z: number };
   };
   skinInstance?: {
     bones: Array<{ name: string }>;
@@ -36,7 +30,6 @@ interface ModelBounds {
 }
 
 export interface CharacterClipInfo {
-  stateName: string;
   displayName: string;
   durationSeconds: number;
 }
@@ -48,12 +41,12 @@ export interface CharacterMetrics {
   meshCount: number;
   materialCount: number;
   boneCount: number;
-  clipCount: number;
+  referenceClipCount: number;
 }
 
 export interface LoadedCharacter {
   entity: Entity;
-  clips: CharacterClipInfo[];
+  referenceClips: CharacterClipInfo[];
   metrics: CharacterMetrics;
 }
 
@@ -65,7 +58,6 @@ function collectBounds(character: Entity): ModelBounds {
   let minX = Infinity;
   let minY = Infinity;
   let minZ = Infinity;
-
   let maxX = -Infinity;
   let maxY = -Infinity;
   let maxZ = -Infinity;
@@ -115,10 +107,10 @@ export function loadCharacter(
           return;
         }
 
-        if (!asset) {
+        if (!asset?.resource) {
           reject(
             new Error(
-              'The character loader returned no asset.'
+              'The character container loaded without a resource.'
             )
           );
           return;
@@ -129,12 +121,7 @@ export function loadCharacter(
         try {
           const resource = asset.resource;
 
-          if (!resource) {
-            throw new Error(
-              'The character container loaded without a resource.'
-            );
-          }
-
+          // Instantiate the original v6 skinned model.
           character = resource.instantiateRenderEntity({
             castShadows: false
           });
@@ -142,47 +129,6 @@ export function loadCharacter(
           character.name = 'GYLPH Master Character v6';
 
           app.root.addChild(character);
-
-          const anim = character.addComponent('anim', {
-            activate: true,
-            speed: 1
-          });
-
-          if (!anim) {
-            throw new Error(
-              'Could not create the character animation component.'
-            );
-          }
-
-          const clips: CharacterClipInfo[] = [];
-
-          let clipIndex = 0;
-
-          for (const animationAsset of resource.animations) {
-            const track = animationAsset.resource;
-
-            if (!track) {
-              continue;
-            }
-
-            const stateName = `clip_${clipIndex + 1}`;
-
-            const displayName =
-              track.name ||
-              animationAsset.name ||
-              `Animation ${clipIndex + 1}`;
-
-            anim.assignAnimation(stateName, track);
-
-            clips.push({
-              stateName,
-              displayName,
-              durationSeconds: track.duration
-            });
-
-            clipIndex += 1;
-          }
-
           app.root.syncHierarchy();
 
           const originalBounds = collectBounds(character);
@@ -193,11 +139,11 @@ export function loadCharacter(
           const scale = TARGET_CHARACTER_HEIGHT / originalHeight;
 
           character.setLocalScale(scale, scale, scale);
-
           app.root.syncHierarchy();
 
           const scaledBounds = collectBounds(character);
 
+          // Centre the character and align its feet with the ground.
           character.setPosition(
             -(scaledBounds.minX + scaledBounds.maxX) / 2,
             -scaledBounds.minY,
@@ -206,6 +152,28 @@ export function loadCharacter(
 
           app.root.syncHierarchy();
 
+          // Record embedded clips for inspection only.
+          // They are not assigned to an animation component
+          // and none of them are played.
+          const referenceClips: CharacterClipInfo[] = [];
+
+          for (const animationAsset of resource.animations) {
+            const track = animationAsset.resource;
+
+            if (!track) {
+              continue;
+            }
+
+            referenceClips.push({
+              displayName:
+                track.name ||
+                animationAsset.name ||
+                `Reference ${referenceClips.length + 1}`,
+              durationSeconds: track.duration
+            });
+          }
+
+          // Inspect skeleton, meshes and materials.
           const renderComponents = character.findComponents(
             'render'
           ) as unknown as RenderInspection[];
@@ -229,14 +197,6 @@ export function loadCharacter(
             }
           }
 
-          // Start the first clip only when the animation layer exists.
-          if (clips.length > 0 && anim.baseLayer) {
-            anim.baseLayer.transition(
-              clips[0].stateName,
-              0.15
-            );
-          }
-
           const finalBounds = collectBounds(character);
 
           const metrics: CharacterMetrics = {
@@ -246,12 +206,12 @@ export function loadCharacter(
             meshCount,
             materialCount: materials.size,
             boneCount: boneNames.size,
-            clipCount: clips.length
+            referenceClipCount: referenceClips.length
           };
 
           resolve({
             entity: character,
-            clips,
+            referenceClips,
             metrics
           });
         } catch (loadError) {
