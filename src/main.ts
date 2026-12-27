@@ -1,4 +1,3 @@
-
 import {
   AppBase,
   AppOptions,
@@ -14,6 +13,7 @@ import {
 } from 'playcanvas';
 
 import { loadCharacter } from './character/loadCharacter';
+import type { SkeletonInspection } from './character/inspectSkeleton';
 import { createFoundationScene } from './scene/createFoundationScene';
 import './styles.css';
 
@@ -52,6 +52,14 @@ const sceneValue = document.querySelector<HTMLElement>(
   '#scene-value'
 );
 
+const skeletonSummary = document.querySelector<HTMLElement>(
+  '#skeleton-summary'
+);
+
+const skeletonBoneList = document.querySelector<HTMLOListElement>(
+  '#skeleton-bone-list'
+);
+
 const bootError = document.querySelector<HTMLElement>(
   '#boot-error'
 );
@@ -65,6 +73,80 @@ function requireElement<T extends HTMLElement>(
   }
 
   return value;
+}
+
+function formatVector(
+  value: { x: number; y: number; z: number }
+): string {
+  return (
+    `(${value.x.toFixed(3)}, ` +
+    `${value.y.toFixed(3)}, ` +
+    `${value.z.toFixed(3)})`
+  );
+}
+
+function renderSkeletonReport(
+  inspection: SkeletonInspection,
+  summary: HTMLElement,
+  list: HTMLOListElement
+): void {
+  summary.textContent =
+    `${inspection.uniqueBoneCount} unique bones · ` +
+    `${inspection.boneCount} total`;
+
+  const entries = inspection.bones.map((bone) => {
+    const item = document.createElement('li');
+    item.className = 'bone-entry';
+
+    const heading = document.createElement('div');
+    heading.className = 'bone-row-top';
+
+    const index = document.createElement('span');
+    index.className = 'bone-index';
+    index.textContent = String(bone.index).padStart(2, '0');
+
+    const name = document.createElement('strong');
+    name.className = 'bone-name';
+    name.textContent = bone.name;
+
+    const depth = document.createElement('span');
+    depth.className = 'bone-depth';
+    depth.textContent = `DEPTH ${bone.depth}`;
+
+    heading.append(index, name, depth);
+
+    const parent = document.createElement('div');
+    parent.className = 'bone-row-meta';
+    parent.textContent =
+      `Parent: ${bone.parentName ?? 'None'}`;
+
+    const localPosition = document.createElement('div');
+    localPosition.className = 'bone-row-meta';
+    localPosition.textContent =
+      `Local position: ${formatVector(bone.localPosition)}`;
+
+    const worldPosition = document.createElement('div');
+    worldPosition.className = 'bone-row-meta';
+    worldPosition.textContent =
+      `World position: ${formatVector(bone.worldPosition)}`;
+
+    const localRotation = document.createElement('div');
+    localRotation.className = 'bone-row-meta';
+    localRotation.textContent =
+      `Local rotation: ${formatVector(bone.localRotation)}°`;
+
+    item.append(
+      heading,
+      parent,
+      localPosition,
+      worldPosition,
+      localRotation
+    );
+
+    return item;
+  });
+
+  list.replaceChildren(...entries);
 }
 
 function showBootError(error: unknown): void {
@@ -127,6 +209,16 @@ async function startFoundation(): Promise<void> {
   const scene = requireElement(
     sceneValue,
     '#scene-value'
+  );
+
+  const reportSummary = requireElement(
+    skeletonSummary,
+    '#skeleton-summary'
+  );
+
+  const reportList = requireElement(
+    skeletonBoneList,
+    '#skeleton-bone-list'
   );
 
   status.textContent = 'Creating WebGL 2 graphics device…';
@@ -224,6 +316,40 @@ async function startFoundation(): Promise<void> {
   const loadedCharacter = await loadCharacter(app);
 
   const metrics = loadedCharacter.metrics;
+  const skeletonInspection =
+    loadedCharacter.skeletonInspection;
+
+  // Populate the visible skeleton inspection report.
+  renderSkeletonReport(
+    skeletonInspection,
+    reportSummary,
+    reportList
+  );
+
+  // Print the complete skeleton report to the browser console too.
+  console.group('[GYLPH] Skeleton inspection');
+
+  console.info(
+    'Skeleton summary:',
+    {
+      boneCount: skeletonInspection.boneCount,
+      uniqueBoneCount: skeletonInspection.uniqueBoneCount
+    }
+  );
+
+  console.table(
+    skeletonInspection.bones.map((bone) => ({
+      index: bone.index,
+      name: bone.name,
+      parent: bone.parentName,
+      depth: bone.depth,
+      localPosition: formatVector(bone.localPosition),
+      worldPosition: formatVector(bone.worldPosition),
+      localRotation: formatVector(bone.localRotation)
+    }))
+  );
+
+  console.groupEnd();
 
   console.info(
     '[GYLPH] Character inspection complete',
