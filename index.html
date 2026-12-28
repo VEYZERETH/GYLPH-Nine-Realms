@@ -2,15 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
+
     <meta name="theme-color" content="#090d14" />
+
     <meta
       name="description"
-      content="GYLPH: The Nine Realms — Character and animation inspection."
+      content="GYLPH: The Nine Realms — Stage 2 player movement test."
     />
+
     <title>GYLPH — The Nine Realms</title>
   </head>
 
@@ -18,7 +22,7 @@
     <main id="app-shell">
       <canvas
         id="application"
-        aria-label="GYLPH PlayCanvas character inspection scene"
+        aria-label="GYLPH player movement test environment"
       ></canvas>
 
       <header class="topbar">
@@ -33,16 +37,16 @@
 
         <div class="build-label">
           <span class="status-dot"></span>
-          FOUNDATION PREVIEW · 0.1.0
+          STAGE 2 · MOVEMENT
         </div>
       </header>
 
       <section class="scene-label" aria-live="polite">
         <p class="eyebrow">
-          STAGE 1 · CHARACTER FOUNDATION
+          PLAYER FOUNDATION
         </p>
 
-        <h1>Character inspection</h1>
+        <h1>Movement test</h1>
 
         <p id="engine-status" class="status-message">
           Starting PlayCanvas…
@@ -86,6 +90,7 @@
           </div>
         </div>
 
+        <!-- Kept for the existing character diagnostics. -->
         <details
           id="reference-clip-panel"
           class="reference-clip-panel"
@@ -134,12 +139,15 @@
               id="reference-clip-status"
               class="reference-clip-status"
             >
-              Reference clips are not the final GYLPH animation library.
+              Reference animations.
             </p>
           </div>
         </details>
 
-        <details id="skeleton-report" class="skeleton-report">
+        <details
+          id="skeleton-report"
+          class="skeleton-report"
+        >
           <summary>
             <span>SKELETON INSPECTION</span>
 
@@ -155,10 +163,38 @@
         </details>
 
         <p class="diagnostics-note">
-          This is a character inspection environment,
-          not the playable world.
+          Temporary Stage 2 test environment.
         </p>
       </aside>
+
+      <!-- Mobile movement controls. -->
+      <div id="touch-controls">
+        <div
+          id="move-stick"
+          class="virtual-stick"
+          role="application"
+          aria-label="Virtual movement joystick"
+        >
+          <span
+            id="move-knob"
+            class="virtual-stick-knob"
+          ></span>
+        </div>
+
+        <div class="movement-widget">
+          <span id="movement-state">
+            STANDING
+          </span>
+
+          <button
+            id="sprint-toggle"
+            type="button"
+            aria-pressed="false"
+          >
+            SPRINT OFF
+          </button>
+        </div>
+      </div>
 
       <div
         id="boot-error"
