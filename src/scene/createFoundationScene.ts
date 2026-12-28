@@ -24,7 +24,7 @@ export function createFoundationScene(
     farClip: 100
   });
 
-  camera.setPosition(0, 2.8, 4.6);
+  camera.setPosition(0, 2.8, -4.6);
   camera.lookAt(0, 1.2, 0);
 
   app.root.addChild(camera);
