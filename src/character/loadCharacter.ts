@@ -99,7 +99,8 @@ function collectBounds(character: Entity): ModelBounds {
 }
 
 export function loadCharacter(
-  app: AppBase
+  app: AppBase,
+  parent: Entity = app.root
 ): Promise<LoadedCharacter> {
   return new Promise((resolve, reject) => {
     app.assets.loadFromUrl(
@@ -135,7 +136,7 @@ export function loadCharacter(
 
           character.name = 'GYLPH Master Character v6';
 
-          app.root.addChild(character);
+          parent.addChild(character);
           app.root.syncHierarchy();
 
           const originalBounds = collectBounds(character);
