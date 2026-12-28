@@ -65,7 +65,7 @@ export function createPlayerController({
 
   // PlayCanvas faces forward along negative Z.
   // PI places the camera behind the player at positive Z.
-  let cameraYaw = Math.PI;
+  let cameraYaw = 0;
   let cameraPitch = 0.24;
   let cameraDistance = 4.6;
 
