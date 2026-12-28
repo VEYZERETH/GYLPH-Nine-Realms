@@ -8,7 +8,7 @@ import {
 
 export function createFoundationScene(
   app: AppBase
-): void {
+): Entity {
   // Scene lighting
   app.scene.ambientLight = new Color(
     0.24,
