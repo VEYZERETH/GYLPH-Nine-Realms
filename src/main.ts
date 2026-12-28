@@ -6,6 +6,7 @@ import {
   ContainerHandler,
   createGraphicsDevice,
   DEVICETYPE_WEBGL2,
+  Entity,
   FILLMODE_FILL_WINDOW,
   LightComponentSystem,
   RenderComponentSystem,
@@ -28,6 +29,10 @@ import type {
 import {
   createFoundationScene
 } from './scene/createFoundationScene';
+
+import {
+  createPlayerController
+} from './player/createPlayerController';
 
 import './styles.css';
 
@@ -217,7 +222,8 @@ function setupReferenceClipPlayer(
     pauseButton.disabled = true;
 
     summary.textContent = 'No clips available';
-    status.textContent = 'No embedded animation tracks were found.';
+    status.textContent =
+      'No embedded animation tracks were found.';
 
     return;
   }
@@ -241,7 +247,7 @@ function setupReferenceClipPlayer(
     `${clips.length} references · paused`;
 
   status.textContent =
-    'Choose a clip and preview it. Switching clips cross-fades over 0.35 seconds. These are reference animations only.';
+    'Choose a reference clip to preview it.';
 
   let activeStateName: string | null = null;
 
@@ -280,16 +286,13 @@ function setupReferenceClipPlayer(
     }
 
     activeStateName = selected.stateName;
-
     pauseButton.disabled = false;
 
     summary.textContent =
       `${clips.length} references · playing`;
 
     status.textContent =
-      `Previewing: ${selected.displayName} · ` +
-      `${selected.durationSeconds.toFixed(2)} seconds · ` +
-      'reference only';
+      `Previewing: ${selected.displayName}`;
   });
 
   pauseButton.addEventListener('click', () => {
@@ -300,7 +303,6 @@ function setupReferenceClipPlayer(
     }
 
     currentAnimation.playing = false;
-
     pauseButton.disabled = true;
 
     summary.textContent =
@@ -320,16 +322,16 @@ function showBootError(error: unknown): void {
   const message =
     error instanceof Error ? error.message : String(error);
 
-  console.error('[GYLPH character foundation]', error);
+  console.error('[GYLPH Stage 2]', error);
 
   if (engineStatus) {
-    engineStatus.textContent = 'Character startup failed';
+    engineStatus.textContent = 'Startup failed';
   }
 
   if (bootError) {
     bootError.hidden = false;
     bootError.textContent =
-      `GYLPH could not load the v6 character. ${message}`;
+      `GYLPH could not start. ${message}`;
   }
 
   if (sceneValue) {
@@ -413,7 +415,8 @@ async function startFoundation(): Promise<void> {
     '#reference-clip-status'
   );
 
-  status.textContent = 'Creating WebGL 2 graphics device…';
+  status.textContent =
+    'Creating WebGL 2 graphics device…';
 
   const device = await createGraphicsDevice(targetCanvas, {
     deviceTypes: [DEVICETYPE_WEBGL2],
@@ -432,8 +435,6 @@ async function startFoundation(): Promise<void> {
 
   options.graphicsDevice = device;
 
-  // Register the modern animation system alongside
-  // the existing character inspection systems.
   options.componentSystems = [
     RenderComponentSystem,
     CameraComponentSystem,
@@ -453,10 +454,21 @@ async function startFoundation(): Promise<void> {
   app.setCanvasFillMode(FILLMODE_FILL_WINDOW);
   app.setCanvasResolution(RESOLUTION_AUTO);
 
-  createFoundationScene(app);
+  // Create the test environment and receive its camera.
+  const foundationCamera = createFoundationScene(app);
+
+  // Player root controls the complete character.
+  const playerRoot = new Entity('Player Root');
+
+  app.root.addChild(playerRoot);
+
+  let playerController: ReturnType<
+    typeof createPlayerController
+  > | null = null;
 
   const updateDiagnostics = (): void => {
-    engine.textContent = `PlayCanvas ${ENGINE_VERSION}`;
+    engine.textContent =
+      `PlayCanvas ${ENGINE_VERSION}`;
 
     renderer.textContent =
       device.deviceType.toUpperCase();
@@ -472,6 +484,10 @@ async function startFoundation(): Promise<void> {
   let frameCount = 0;
 
   app.on('update', (dt: number) => {
+    // Update player movement every frame.
+    playerController?.update(dt);
+
+    // Display average FPS.
     elapsed += dt;
     frameCount += 1;
 
@@ -498,13 +514,18 @@ async function startFoundation(): Promise<void> {
   updateDiagnostics();
 
   status.textContent =
-    'Loading approved GYLPH v6 character asset…';
+    'Loading GYLPH v6 character…';
 
   scene.textContent = 'Loading character';
 
-  const loadedCharacter = await loadCharacter(app);
+  // Load the character under the player root.
+  const loadedCharacter = await loadCharacter(
+    app,
+    playerRoot
+  );
 
   const metrics = loadedCharacter.metrics;
+
   const skeletonInspection =
     loadedCharacter.skeletonInspection;
 
@@ -523,12 +544,16 @@ async function startFoundation(): Promise<void> {
     clipStatus
   );
 
-  console.group('[GYLPH] Skeleton inspection');
-
-  console.info('Skeleton summary:', {
-    boneCount: skeletonInspection.boneCount,
-    uniqueBoneCount: skeletonInspection.uniqueBoneCount
+  // Activate player movement and camera controls.
+  playerController = createPlayerController({
+    player: playerRoot,
+    camera: foundationCamera,
+    canvas: targetCanvas
   });
+
+  console.group('[GYLPH] Character foundation');
+
+  console.info('Character metrics:', metrics);
 
   console.table(
     skeletonInspection.bones.map((bone) => ({
@@ -544,21 +569,13 @@ async function startFoundation(): Promise<void> {
 
   console.groupEnd();
 
-  console.info(
-    '[GYLPH] Character inspection complete',
-    metrics,
-    loadedCharacter.referenceClips
-  );
-
   status.textContent =
-    `V6 character loaded · ${metrics.boneCount} bones · ` +
-    `${metrics.referenceClipCount} reference clips`;
+    'Character ready · use joystick or WASD to move';
 
-  scene.textContent = 'Character loaded';
-  fps.textContent = 'Measuring…';
+  scene.textContent = 'Movement test ready';
 
   console.info(
-    '[GYLPH] Embedded clips are available for reference preview only.'
+    '[GYLPH] Stage 2 movement test started.'
   );
 }
 
