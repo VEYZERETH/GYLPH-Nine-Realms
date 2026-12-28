@@ -49,51 +49,55 @@ export function createPlayerController({
     );
   }
 
-  // Movement configuration.
   const WALK_SPEED = 2.2;
   const SPRINT_SPEED = 4.4;
+
   const ACCELERATION = 11;
   const DECELERATION = 15;
   const TURN_SPEED = 12;
+
+  // Temporary test floor movement bounds.
   const GROUND_LIMIT = 5.2;
 
-  // Camera configuration.
+  // Camera limits.
   const MIN_CAMERA_DISTANCE = 2.8;
   const MAX_CAMERA_DISTANCE = 8.5;
 
-  let cameraYaw = 0;
+  // PlayCanvas faces forward along negative Z.
+  // PI places the camera behind the player at positive Z.
+  let cameraYaw = Math.PI;
   let cameraPitch = 0.24;
   let cameraDistance = 4.6;
 
-  // Player movement state.
   let velocityX = 0;
   let velocityZ = 0;
   let playerYaw = 0;
 
-  // Keyboard state.
   const keys = new Set<string>();
 
-  // Virtual joystick state.
   let stickPointer: number | null = null;
   let stickX = 0;
   let stickZ = 0;
 
-  // Sprint state.
   let sprintToggled = false;
 
-  // Camera pointer state.
-  const cameraPointers = new Map<number, PointerPosition>();
+  const cameraPointers = new Map<
+    number,
+    PointerPosition
+  >();
+
   let previousPinchDistance: number | null = null;
 
-  function updateStick(
-    event: PointerEvent
-  ): void {
+  function updateStick(event: PointerEvent): void {
     const rect = stick!.getBoundingClientRect();
 
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
 
-    const radius = Math.min(rect.width, rect.height) * 0.37;
+    const radius = Math.min(
+      rect.width,
+      rect.height
+    ) * 0.37;
 
     let dx = event.clientX - centerX;
     let dy = event.clientY - centerY;
@@ -251,8 +255,11 @@ export function createPlayerController({
 
     const rect = canvas.getBoundingClientRect();
 
-    // Reserve the left side for movement.
-    if (event.clientX < rect.left + rect.width * 0.35) {
+    // Left screen area is reserved for the joystick.
+    if (
+      event.clientX <
+      rect.left + rect.width * 0.35
+    ) {
       return;
     }
 
@@ -266,7 +273,9 @@ export function createPlayerController({
     canvas.setPointerCapture(event.pointerId);
 
     if (cameraPointers.size === 2) {
-      const points = Array.from(cameraPointers.values());
+      const points = Array.from(
+        cameraPointers.values()
+      );
 
       previousPinchDistance = Math.hypot(
         points[0].x - points[1].x,
@@ -284,7 +293,9 @@ export function createPlayerController({
 
     event.preventDefault();
 
-    const previous = cameraPointers.get(event.pointerId)!;
+    const previous = cameraPointers.get(
+      event.pointerId
+    )!;
 
     const dx = event.clientX - previous.x;
     const dy = event.clientY - previous.y;
@@ -294,6 +305,7 @@ export function createPlayerController({
       y: event.clientY
     });
 
+    // One finger: camera rotation.
     if (cameraPointers.size === 1) {
       cameraYaw -= dx * 0.006;
 
@@ -306,8 +318,11 @@ export function createPlayerController({
       return;
     }
 
+    // Two fingers: camera zoom.
     if (cameraPointers.size >= 2) {
-      const points = Array.from(cameraPointers.values());
+      const points = Array.from(
+        cameraPointers.values()
+      );
 
       const distance = Math.hypot(
         points[0].x - points[1].x,
@@ -388,15 +403,19 @@ export function createPlayerController({
 
     const input = getMovementInput();
 
-    // Convert movement into camera-relative directions.
+    // Camera-relative movement.
+    // Camera right and forward vectors are calculated
+    // using the camera's current orbit angle.
     const sinYaw = Math.sin(cameraYaw);
     const cosYaw = Math.cos(cameraYaw);
 
     let directionX =
-      input.x * cosYaw + input.z * sinYaw;
+      -input.x * cosYaw +
+      input.z * sinYaw;
 
     let directionZ =
-      -input.x * sinYaw + input.z * cosYaw;
+      input.x * sinYaw +
+      input.z * cosYaw;
 
     const directionLength = Math.hypot(
       directionX,
@@ -447,15 +466,29 @@ export function createPlayerController({
     let nextX = position.x + velocityX * dt;
     let nextZ = position.z + velocityZ * dt;
 
-    // Keep the first test inside the inspection ground.
-    if (nextX < -GROUND_LIMIT || nextX > GROUND_LIMIT) {
+    // Temporary boundaries for the test floor.
+    if (
+      nextX < -GROUND_LIMIT ||
+      nextX > GROUND_LIMIT
+    ) {
       velocityX = 0;
-      nextX = clamp(nextX, -GROUND_LIMIT, GROUND_LIMIT);
+      nextX = clamp(
+        nextX,
+        -GROUND_LIMIT,
+        GROUND_LIMIT
+      );
     }
 
-    if (nextZ < -GROUND_LIMIT || nextZ > GROUND_LIMIT) {
+    if (
+      nextZ < -GROUND_LIMIT ||
+      nextZ > GROUND_LIMIT
+    ) {
       velocityZ = 0;
-      nextZ = clamp(nextZ, -GROUND_LIMIT, GROUND_LIMIT);
+      nextZ = clamp(
+        nextZ,
+        -GROUND_LIMIT,
+        GROUND_LIMIT
+      );
     }
 
     player.setPosition(
@@ -464,10 +497,11 @@ export function createPlayerController({
       nextZ
     );
 
-    // Turn the character toward the direction of travel.
+    // Rotate the player toward the actual movement direction.
+    // PlayCanvas character forward is negative Z.
     if (moving) {
       const targetYaw =
-        Math.atan2(directionX, directionZ) *
+        Math.atan2(-directionX, -directionZ) *
         (180 / Math.PI);
 
       const difference =
@@ -478,7 +512,11 @@ export function createPlayerController({
         dt
       );
 
-      player.setEulerAngles(0, playerYaw, 0);
+      player.setEulerAngles(
+        0,
+        playerYaw,
+        0
+      );
     }
 
     movementState!.textContent = !moving
@@ -495,7 +533,10 @@ export function createPlayerController({
   stick.addEventListener('pointerup', onStickUp);
   stick.addEventListener('pointercancel', onStickUp);
 
-  sprintButton.addEventListener('click', onSprintClick);
+  sprintButton.addEventListener(
+    'click',
+    onSprintClick
+  );
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
@@ -527,23 +568,51 @@ export function createPlayerController({
     { passive: false }
   );
 
-  // Initial third-person camera position.
   updateCamera(1);
 
   return {
     update,
 
     destroy(): void {
-      stick.removeEventListener('pointerdown', onStickDown);
-      stick.removeEventListener('pointermove', onStickMove);
-      stick.removeEventListener('pointerup', onStickUp);
-      stick.removeEventListener('pointercancel', onStickUp);
+      stick.removeEventListener(
+        'pointerdown',
+        onStickDown
+      );
 
-      sprintButton.removeEventListener('click', onSprintClick);
+      stick.removeEventListener(
+        'pointermove',
+        onStickMove
+      );
 
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', clearKeyboard);
+      stick.removeEventListener(
+        'pointerup',
+        onStickUp
+      );
+
+      stick.removeEventListener(
+        'pointercancel',
+        onStickUp
+      );
+
+      sprintButton.removeEventListener(
+        'click',
+        onSprintClick
+      );
+
+      window.removeEventListener(
+        'keydown',
+        onKeyDown
+      );
+
+      window.removeEventListener(
+        'keyup',
+        onKeyUp
+      );
+
+      window.removeEventListener(
+        'blur',
+        clearKeyboard
+      );
 
       canvas.removeEventListener(
         'pointerdown',
@@ -565,7 +634,10 @@ export function createPlayerController({
         onCameraPointerUp
       );
 
-      canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener(
+        'wheel',
+        onWheel
+      );
     }
   };
 }
