@@ -1,4 +1,3 @@
-
 import {
   AppBase,
   Color,
@@ -9,29 +8,28 @@ import {
 export function createFoundationScene(
   app: AppBase
 ): Entity {
-  // Scene lighting
   app.scene.ambientLight = new Color(
     0.24,
     0.26,
     0.32
   );
 
-  // Third-person inspection camera
-  const camera = new Entity('Character Inspection Camera');
+  // Main third-person camera.
+  const camera = new Entity('Player Camera');
 
   camera.addComponent('camera', {
     clearColor: new Color(0.035, 0.055, 0.085),
-    fov: 42,
+    fov: 55,
     nearClip: 0.05,
     farClip: 100
   });
 
-  camera.setPosition(3.6, 2.3, 5.2);
-  camera.lookAt(0, 1.05, 0);
+  camera.setPosition(0, 2.8, 4.6);
+  camera.lookAt(0, 1.2, 0);
 
   app.root.addChild(camera);
 
-  // Main directional light
+  // Main directional light.
   const keyLight = new Entity('Character Key Light');
 
   keyLight.addComponent('light', {
@@ -42,10 +40,9 @@ export function createFoundationScene(
   });
 
   keyLight.setEulerAngles(42, 28, 0);
-
   app.root.addChild(keyLight);
 
-  // Secondary fill light
+  // Secondary fill light.
   const fillLight = new Entity('Character Fill Light');
 
   fillLight.addComponent('light', {
@@ -56,10 +53,9 @@ export function createFoundationScene(
   });
 
   fillLight.setEulerAngles(155, -35, 0);
-
   app.root.addChild(fillLight);
 
-  // Neutral inspection floor
+  // Temporary movement test floor.
   const floorMaterial = new StandardMaterial();
 
   floorMaterial.diffuse = new Color(
@@ -72,7 +68,7 @@ export function createFoundationScene(
   floorMaterial.gloss = 0.3;
   floorMaterial.update();
 
-  const floor = new Entity('Character Inspection Floor');
+  const floor = new Entity('Player Test Floor');
 
   floor.addComponent('render', {
     type: 'plane',
@@ -83,4 +79,6 @@ export function createFoundationScene(
   floor.setPosition(0, -0.025, 0);
 
   app.root.addChild(floor);
+
+  return camera;
 }
