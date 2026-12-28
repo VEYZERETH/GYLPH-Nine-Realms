@@ -136,7 +136,9 @@ export function loadCharacter(
 
           character.name = 'GYLPH Master Character v6';
 
+          // Attach the character beneath the player root.
           parent.addChild(character);
+
           app.root.syncHierarchy();
 
           const originalBounds = collectBounds(character);
@@ -153,13 +155,17 @@ export function loadCharacter(
             );
           }
 
-          const scale = TARGET_CHARACTER_HEIGHT / originalHeight;
+          // Normalize character height.
+          const scale =
+            TARGET_CHARACTER_HEIGHT / originalHeight;
 
           character.setLocalScale(scale, scale, scale);
+
           app.root.syncHierarchy();
 
           const scaledBounds = collectBounds(character);
 
+          // Centre the character and place its feet on the floor.
           character.setPosition(
             -(scaledBounds.minX + scaledBounds.maxX) / 2,
             -scaledBounds.minY,
@@ -169,11 +175,10 @@ export function loadCharacter(
           app.root.syncHierarchy();
 
           // Inspect the final positioned skeleton.
-          const skeletonInspection = inspectSkeleton(character);
+          const skeletonInspection =
+            inspectSkeleton(character);
 
-          // Collect embedded clips as reference-only tracks.
-          // Generated state names are unique and safe to use
-          // in the PlayCanvas animation state graph.
+          // Collect embedded reference animations.
           const referenceClips: CharacterClipInfo[] = [];
 
           const referenceTracks: Array<{
@@ -188,7 +193,8 @@ export function loadCharacter(
               continue;
             }
 
-            const clipNumber = referenceClips.length + 1;
+            const clipNumber =
+              referenceClips.length + 1;
 
             const stateName =
               `Reference_${String(clipNumber).padStart(2, '0')}`;
@@ -210,8 +216,7 @@ export function loadCharacter(
             });
           }
 
-          // Register the modern Anim component.
-          // It remains inactive until the user chooses a clip.
+          // Register the animation component without autoplay.
           if (referenceTracks.length > 0) {
             character.addComponent('anim', {
               activate: false,
@@ -226,8 +231,6 @@ export function loadCharacter(
               );
             }
 
-            // Register every embedded clip as a separate state.
-            // No clip is played automatically.
             for (const referenceTrack of referenceTracks) {
               animationComponent.assignAnimation(
                 referenceTrack.stateName,
