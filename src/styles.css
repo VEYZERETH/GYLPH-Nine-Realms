@@ -46,7 +46,7 @@ body {
 
 .topbar {
   position: absolute;
-  z-index: 2;
+  z-index: 5;
   top: max(16px, env(safe-area-inset-top));
   left: max(16px, env(safe-area-inset-left));
   right: max(16px, env(safe-area-inset-right));
@@ -95,7 +95,7 @@ body {
   padding: 8px 10px;
   border: 1px solid rgba(206, 218, 235, .13);
   border-radius: 999px;
-  background: rgba(8, 13, 21, .55);
+  background: rgba(8, 13, 21, .72);
   color: #b7c2d0;
   font-size: 9px;
   font-weight: 700;
@@ -114,7 +114,7 @@ body {
 .scene-label {
   position: absolute;
   z-index: 2;
-  top: 22%;
+  top: 18%;
   left: 50%;
   width: min(90%, 430px);
   transform: translateX(-50%);
@@ -145,40 +145,38 @@ body {
   font-size: 12px;
 }
 
-/* Runtime diagnostics panel */
+/* Compact diagnostics card.
+   It stays at the top so it doesn't block the joystick. */
 
 .diagnostics {
   position: absolute;
-  z-index: 2;
-  left: max(14px, env(safe-area-inset-left));
-  right: max(14px, env(safe-area-inset-right));
-  bottom: max(14px, env(safe-area-inset-bottom));
-  max-width: 620px;
-  max-height: min(65vh, 500px);
-  margin: 0 auto;
-  padding: 13px 14px 11px;
+  z-index: 3;
+  top: 82px;
+  left: max(12px, env(safe-area-inset-left));
+  width: min(235px, calc(100% - 24px));
+  max-height: 118px;
+  padding: 10px 11px;
   border: 1px solid rgba(194, 207, 225, .15);
-  border-radius: 14px;
-  background: rgba(7, 11, 18, .88);
-  box-shadow: 0 14px 42px rgba(0, 0, 0, .24);
-  backdrop-filter: blur(12px);
-  pointer-events: auto;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  border-radius: 12px;
+  background: rgba(7, 11, 18, .75);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  overflow: hidden;
 }
 
 .diagnostics-heading {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   color: #e1bc78;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 800;
-  letter-spacing: .17em;
+  letter-spacing: .15em;
 }
 
 .diagnostics-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 9px;
 }
 
 .diagnostics-grid div {
@@ -187,49 +185,28 @@ body {
 
 .diagnostics-grid span {
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
   color: #8997a8;
-  font-size: 8px;
-  letter-spacing: .09em;
+  font-size: 7px;
+  letter-spacing: .07em;
 }
 
 .diagnostics-grid strong {
   display: block;
   overflow: hidden;
   color: #e6ebf2;
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Reference animation player */
+/* Hidden during the movement test but retained in the DOM. */
 
-.reference-clip-panel {
-  margin-top: 12px;
-  border-top: 1px solid rgba(194, 207, 225, .13);
-  padding-top: 10px;
-}
-
-.reference-clip-panel summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-  list-style-position: inside;
-  color: #e1bc78;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .12em;
-}
-
-.reference-clip-panel summary strong {
-  color: #dce4ee;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: normal;
-  text-align: right;
+.reference-clip-panel,
+.skeleton-report,
+.diagnostics-note {
+  display: none;
 }
 
 .reference-clip-controls {
@@ -257,10 +234,6 @@ body {
   font-size: 11px;
 }
 
-.reference-clip-controls select:disabled {
-  opacity: .5;
-}
-
 .reference-clip-actions {
   display: flex;
   gap: 8px;
@@ -276,18 +249,6 @@ body {
   font: inherit;
   font-size: 10px;
   font-weight: 700;
-  cursor: pointer;
-}
-
-.reference-clip-actions button:last-child {
-  border-color: rgba(194, 207, 225, .2);
-  background: rgba(255, 255, 255, .04);
-  color: #c8d2df;
-}
-
-.reference-clip-actions button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
 }
 
 .reference-clip-status {
@@ -295,177 +256,13 @@ body {
   color: #9ba7b6;
   font-size: 9px;
   line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 
-/* Skeleton inspection */
-
-.skeleton-report {
-  margin-top: 12px;
-  border-top: 1px solid rgba(194, 207, 225, .13);
-  padding-top: 10px;
-}
-
-.skeleton-report summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  cursor: pointer;
-  list-style-position: inside;
-  color: #e1bc78;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .12em;
-}
-
-.skeleton-report summary::marker {
-  color: #e1bc78;
-}
-
-.skeleton-report summary strong {
-  color: #dce4ee;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: normal;
-  text-align: right;
-}
-
-.skeleton-bone-list {
-  max-height: min(34vh, 280px);
-  margin: 10px 0 0;
-  padding: 0 5px 0 25px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(215, 180, 111, .55) rgba(255, 255, 255, .05);
-}
-
-.bone-entry {
-  margin: 0 0 8px;
-  padding: 9px 10px;
-  border: 1px solid rgba(194, 207, 225, .1);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .025);
-  color: #c8d2df;
-  list-style-position: outside;
-}
-
-.bone-row-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 5px;
-}
-
-.bone-index {
-  color: #d9b36d;
-  font-size: 9px;
-  font-weight: 700;
-}
-
-.bone-name {
-  color: #f0f3f8;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.bone-depth {
-  margin-left: auto;
-  color: #929eae;
-  font-size: 8px;
-  letter-spacing: .06em;
-}
-
-.bone-row-meta {
-  margin-top: 3px;
-  color: #aab6c5;
-  font-size: 9px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.bone-row-meta strong {
-  color: #d5dce6;
-  font-weight: 600;
-}
-
-.diagnostics-note {
-  margin: 10px 0 0;
-  color: #8290a1;
-  font-size: 9px;
-  line-height: 1.4;
-}
-
-.boot-error {
-  position: absolute;
-  z-index: 5;
-  inset: 25% 16px auto;
-  padding: 16px;
-  border: 1px solid rgba(255, 116, 116, .6);
-  border-radius: 12px;
-  background: rgba(42, 12, 17, .96);
-  color: #ffe1e1;
-  font-size: 13px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 420px) {
-  .build-label {
-    padding: 7px 8px;
-    font-size: 8px;
-  }
-
-  .diagnostics {
-    padding: 11px 11px 9px;
-  }
-
-  .diagnostics-grid {
-    gap: 9px 8px;
-  }
-
-  .diagnostics-grid strong {
-    font-size: 10px;
-  }
-
-  .reference-clip-panel summary,
-  .skeleton-report summary {
-    font-size: 8px;
-  }
-
-  .reference-clip-panel summary strong,
-  .skeleton-report summary strong {
-    font-size: 9px;
-  }
-}
-
-@media (orientation: landscape) and (max-height: 520px) {
-  .topbar {
-    top: 10px;
-  }
-
-  .scene-label {
-    top: 25%;
-  }
-
-  .diagnostics {
-    right: 14px;
-    left: auto;
-    bottom: 12px;
-    width: min(390px, 48vw);
-    max-height: 75vh;
-  }
-
-  .skeleton-bone-list {
-    max-height: 38vh;
-  }
-}
-/* Stage 2 — Player movement controls */
+/* Mobile player controls. */
 
 #touch-controls {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   inset: 0;
   pointer-events: none;
 }
@@ -480,11 +277,12 @@ body {
   place-items: center;
   border: 1px solid rgba(225, 190, 120, .38);
   border-radius: 50%;
-  background: rgba(10, 17, 27, .64);
+  background: rgba(10, 17, 27, .7);
   box-shadow: 0 5px 22px rgba(0, 0, 0, .25);
   pointer-events: auto;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .virtual-stick::before {
@@ -525,7 +323,7 @@ body {
   padding: 5px 10px;
   border: 1px solid rgba(210, 220, 235, .14);
   border-radius: 20px;
-  background: rgba(8, 13, 21, .72);
+  background: rgba(8, 13, 21, .82);
   color: #d9c08f;
   font-size: 9px;
   font-weight: 800;
@@ -535,9 +333,10 @@ body {
 #sprint-toggle {
   min-width: 94px;
   min-height: 43px;
+  padding: 8px 12px;
   border: 1px solid rgba(225, 190, 120, .5);
   border-radius: 12px;
-  background: rgba(10, 17, 27, .88);
+  background: rgba(10, 17, 27, .9);
   color: #e8d1a6;
   font-size: 10px;
   font-weight: 800;
@@ -552,7 +351,28 @@ body {
   color: #17120b;
 }
 
+/* Error display. */
+
+.boot-error {
+  position: absolute;
+  z-index: 10;
+  inset: 25% 16px auto;
+  padding: 16px;
+  border: 1px solid rgba(255, 116, 116, .6);
+  border-radius: 12px;
+  background: rgba(42, 12, 17, .96);
+  color: #ffe1e1;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 420px) {
+  .build-label {
+    padding: 7px 8px;
+    font-size: 8px;
+  }
+
   .virtual-stick {
     width: 108px;
     height: 108px;
@@ -561,5 +381,35 @@ body {
   .virtual-stick-knob {
     width: 42px;
     height: 42px;
+  }
+
+  .diagnostics {
+    top: 78px;
+    max-height: 110px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .topbar {
+    top: 10px;
+  }
+
+  .scene-label {
+    top: 17%;
+  }
+
+  .diagnostics {
+    top: 65px;
+    width: 210px;
+  }
+
+  .virtual-stick {
+    width: 96px;
+    height: 96px;
+    bottom: 12px;
+  }
+
+  .movement-widget {
+    bottom: 16px;
   }
 }
