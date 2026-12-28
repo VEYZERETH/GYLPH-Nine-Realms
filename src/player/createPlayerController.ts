@@ -501,7 +501,7 @@ export function createPlayerController({
     // PlayCanvas character forward is negative Z.
     if (moving) {
       const targetYaw =
-        Math.atan2(-directionX, -directionZ) *
+        Math.atan2(directionX, directionZ) *
         (180 / Math.PI);
 
       const difference =
