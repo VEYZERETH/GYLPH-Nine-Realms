@@ -546,10 +546,12 @@ async function startFoundation(): Promise<void> {
 
   // Activate player movement and camera controls.
   playerController = createPlayerController({
-    player: playerRoot,
-    camera: foundationCamera,
-    canvas: targetCanvas
-  });
+  player: playerRoot,
+  character: loadedCharacter.entity,
+  camera: foundationCamera,
+  canvas: targetCanvas,
+  referenceClips: loadedCharacter.referenceClips
+});
 
   console.group('[GYLPH] Character foundation');
 
