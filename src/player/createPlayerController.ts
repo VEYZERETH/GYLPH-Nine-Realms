@@ -1,9 +1,12 @@
 import { Entity } from 'playcanvas';
+import type { CharacterClipInfo } from '../character/loadCharacter';
 
 interface PlayerControllerOptions {
   player: Entity;
+  character: Entity;
   camera: Entity;
   canvas: HTMLCanvasElement;
+  referenceClips: CharacterClipInfo[];
 }
 
 interface PointerPosition {
@@ -22,10 +25,15 @@ const smoothFactor = (
   dt: number
 ): number => 1 - Math.exp(-speed * dt);
 
+const LOCOMOTION_TRANSITION_SECONDS = 0.22;
+const MOVEMENT_ANIMATION_THRESHOLD = 0.12;
+
 export function createPlayerController({
   player,
+  character,
   camera,
-  canvas
+  canvas,
+  referenceClips
 }: PlayerControllerOptions) {
   const stick = document.querySelector<HTMLDivElement>(
     '#move-stick'
@@ -49,6 +57,66 @@ export function createPlayerController({
     );
   }
 
+  // Locate the actual embedded locomotion animations.
+  const findClip = (name: string): CharacterClipInfo | undefined =>
+    referenceClips.find(
+      (clip) =>
+        clip.displayName.trim().toLowerCase() === name.toLowerCase()
+    );
+
+  const idleClip = findClip('Idle');
+  const walkClip = findClip('Walk');
+  const sprintClip = findClip('Sprint');
+
+  const animation = character.anim;
+  const animationLayer = animation?.baseLayer;
+
+  let activeLocomotionState: string | null = null;
+
+  if (!animation || !animationLayer) {
+    console.error(
+      '[GYLPH] Character animation component is unavailable.'
+    );
+  }
+
+  if (!idleClip || !walkClip || !sprintClip) {
+    console.error(
+      '[GYLPH] Required locomotion clips were not found.',
+      {
+        idle: !!idleClip,
+        walk: !!walkClip,
+        sprint: !!sprintClip
+      }
+    );
+  }
+
+  // Play or smoothly transition to a locomotion state.
+  function setLocomotionAnimation(
+    clip: CharacterClipInfo | undefined
+  ): void {
+    if (!clip || !animation || !animationLayer) {
+      return;
+    }
+
+    if (activeLocomotionState === clip.stateName) {
+      return;
+    }
+
+    animation.playing = true;
+
+    if (activeLocomotionState === null) {
+      animationLayer.play(clip.stateName);
+    } else {
+      animationLayer.transition(
+        clip.stateName,
+        LOCOMOTION_TRANSITION_SECONDS
+      );
+    }
+
+    activeLocomotionState = clip.stateName;
+  }
+
+  // Movement configuration.
   const WALK_SPEED = 2.2;
   const SPRINT_SPEED = 4.4;
 
@@ -56,19 +124,17 @@ export function createPlayerController({
   const DECELERATION = 15;
   const TURN_SPEED = 12;
 
-  // Temporary test floor movement bounds.
   const GROUND_LIMIT = 5.2;
 
-  // Camera limits.
+  // Camera configuration.
   const MIN_CAMERA_DISTANCE = 2.8;
   const MAX_CAMERA_DISTANCE = 8.5;
 
-  // PlayCanvas faces forward along negative Z.
-  // PI places the camera behind the player at positive Z.
   let cameraYaw = 0;
   let cameraPitch = 0.24;
   let cameraDistance = 4.6;
 
+  // Actual horizontal velocity.
   let velocityX = 0;
   let velocityZ = 0;
   let playerYaw = 0;
@@ -255,7 +321,6 @@ export function createPlayerController({
 
     const rect = canvas.getBoundingClientRect();
 
-    // Left screen area is reserved for the joystick.
     if (
       event.clientX <
       rect.left + rect.width * 0.35
@@ -305,7 +370,6 @@ export function createPlayerController({
       y: event.clientY
     });
 
-    // One finger: camera rotation.
     if (cameraPointers.size === 1) {
       cameraYaw -= dx * 0.006;
 
@@ -318,7 +382,6 @@ export function createPlayerController({
       return;
     }
 
-    // Two fingers: camera zoom.
     if (cameraPointers.size >= 2) {
       const points = Array.from(
         cameraPointers.values()
@@ -403,9 +466,6 @@ export function createPlayerController({
 
     const input = getMovementInput();
 
-    // Camera-relative movement.
-    // Camera right and forward vectors are calculated
-    // using the camera's current orbit angle.
     const sinYaw = Math.sin(cameraYaw);
     const cosYaw = Math.cos(cameraYaw);
 
@@ -427,7 +487,7 @@ export function createPlayerController({
       directionZ /= directionLength;
     }
 
-    const moving = directionLength > 0.05;
+    const requestedMovement = directionLength > 0.05;
 
     const sprinting =
       sprintToggled ||
@@ -438,15 +498,15 @@ export function createPlayerController({
       ? SPRINT_SPEED
       : WALK_SPEED;
 
-    const targetVelocityX = moving
+    const targetVelocityX = requestedMovement
       ? directionX * speed
       : 0;
 
-    const targetVelocityZ = moving
+    const targetVelocityZ = requestedMovement
       ? directionZ * speed
       : 0;
 
-    const acceleration = moving
+    const acceleration = requestedMovement
       ? ACCELERATION
       : DECELERATION;
 
@@ -466,7 +526,6 @@ export function createPlayerController({
     let nextX = position.x + velocityX * dt;
     let nextZ = position.z + velocityZ * dt;
 
-    // Temporary boundaries for the test floor.
     if (
       nextX < -GROUND_LIMIT ||
       nextX > GROUND_LIMIT
@@ -497,9 +556,8 @@ export function createPlayerController({
       nextZ
     );
 
-    // Rotate the player toward the actual movement direction.
-    // PlayCanvas character forward is negative Z.
-    if (moving) {
+    // Rotate toward the requested movement direction.
+    if (requestedMovement) {
       const targetYaw =
         Math.atan2(directionX, directionZ) *
         (180 / Math.PI);
@@ -519,7 +577,26 @@ export function createPlayerController({
       );
     }
 
-    movementState!.textContent = !moving
+    // Use actual velocity so the walk/run animation
+    // continues naturally during deceleration.
+    const actualSpeed = Math.hypot(
+      velocityX,
+      velocityZ
+    );
+
+    const actuallyMoving =
+      actualSpeed > MOVEMENT_ANIMATION_THRESHOLD;
+
+    // Select the matching animation state.
+    if (!actuallyMoving) {
+      setLocomotionAnimation(idleClip);
+    } else if (sprinting) {
+      setLocomotionAnimation(sprintClip);
+    } else {
+      setLocomotionAnimation(walkClip);
+    }
+
+    movementState!.textContent = !actuallyMoving
       ? 'STANDING'
       : sprinting
         ? 'SPRINTING'
@@ -527,6 +604,9 @@ export function createPlayerController({
 
     updateCamera(dt);
   }
+
+  // Start with the real idle animation.
+  setLocomotionAnimation(idleClip);
 
   stick.addEventListener('pointerdown', onStickDown);
   stick.addEventListener('pointermove', onStickMove);
