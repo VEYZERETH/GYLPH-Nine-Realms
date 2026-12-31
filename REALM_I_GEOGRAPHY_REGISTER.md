@@ -80,3 +80,9 @@ Do the map work in this order when the project reaches the world-design gate:
 ## 7. Map integrity rule
 
 If a location's exact position, size, island status or adjacency is not supported by the source documents or a direct user decision, mark it **UNPLACED / NEEDS DECISION**. Do not fill gaps with invented map lore. A proposed arrangement may be shown separately as a draft for the user's review, never as established canon.
+
+## 8. Stage 3 working canvas
+
+Use [`REALM_I_MAP_DESIGN_WORKBOOK.md`](REALM_I_MAP_DESIGN_WORKBOOK.md) as the structured planning sheet for the next geography review. It contains the blank macro-map and coordinate worksheets, the location taxonomy table, the Human Kingdom regional planning canvas, route-planning template, unresolved decisions and Stage 3 acceptance checklist.
+
+The workbook does not replace this register. This file remains the concise record of supported geography and known relationships; the workbook is where the owner and development team reconcile open questions and prepare the proposed map for approval.
