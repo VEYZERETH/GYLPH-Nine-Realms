@@ -12,17 +12,51 @@
 
     <meta
       name="description"
-      content="GYLPH: The Nine Realms — Stage 2 player movement test."
+      content="GYLPH: The Nine Realms — Stage 2 movement, jump and collision test."
     />
 
     <title>GYLPH — The Nine Realms</title>
+
+    <style>
+      #jump-button {
+        min-width: 94px;
+        min-height: 48px;
+        padding: 9px 14px;
+        border: 1px solid rgba(125, 190, 230, .58);
+        border-radius: 12px;
+        background: rgba(21, 45, 65, .94);
+        color: #d7edff;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: .1em;
+        pointer-events: auto;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #jump-button:active {
+        background: rgba(55, 103, 137, .96);
+        transform: translateY(1px);
+      }
+      #movement-state[data-state="jumping"],
+      #movement-state[data-state="falling"],
+      #movement-state[data-state="landing"] {
+        border-color: rgba(125, 190, 230, .48);
+        color: #c8e8ff;
+      }
+      .movement-widget {
+        bottom: max(28px, env(safe-area-inset-bottom));
+      }
+    </style>
+
   </head>
 
   <body>
     <main id="app-shell">
       <canvas
         id="application"
-        aria-label="GYLPH player movement test environment"
+        aria-label="GYLPH player movement, jumping and collision test environment"
       ></canvas>
 
       <header class="topbar">
@@ -37,7 +71,7 @@
 
         <div class="build-label">
           <span class="status-dot"></span>
-          STAGE 2 · MOVEMENT
+          STAGE 2 · MOVEMENT & TRAVERSAL
         </div>
       </header>
 
@@ -46,7 +80,7 @@
           PLAYER FOUNDATION
         </p>
 
-        <h1>Movement test</h1>
+        <h1>Movement & traversal test</h1>
 
         <p id="engine-status" class="status-message">
           Starting PlayCanvas…
@@ -90,14 +124,12 @@
           </div>
         </div>
 
-        <!-- Kept for the existing character diagnostics. -->
         <details
           id="reference-clip-panel"
           class="reference-clip-panel"
         >
           <summary>
             <span>REFERENCE ANIMATION PLAYER</span>
-
             <strong id="reference-clip-summary">
               Waiting for clips…
             </strong>
@@ -108,10 +140,7 @@
               SELECT REFERENCE CLIP
             </label>
 
-            <select
-              id="reference-clip-select"
-              disabled
-            >
+            <select id="reference-clip-select" disabled>
               <option value="">
                 Loading animation references…
               </option>
@@ -150,7 +179,6 @@
         >
           <summary>
             <span>SKELETON INSPECTION</span>
-
             <strong id="skeleton-summary">
               Waiting for character…
             </strong>
@@ -163,11 +191,10 @@
         </details>
 
         <p class="diagnostics-note">
-          Temporary Stage 2 test environment.
+          Temporary Stage 2 movement, jump and collision environment.
         </p>
       </aside>
 
-      <!-- Mobile movement controls. -->
       <div id="touch-controls">
         <div
           id="move-stick"
@@ -185,6 +212,14 @@
           <span id="movement-state">
             STANDING
           </span>
+
+          <button
+            id="jump-button"
+            type="button"
+            aria-label="Jump"
+          >
+            JUMP
+          </button>
 
           <button
             id="sprint-toggle"
