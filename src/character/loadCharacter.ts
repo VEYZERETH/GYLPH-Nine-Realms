@@ -39,10 +39,10 @@ function inspectBlockBones(bones: Map<string, Entity>): SkeletonInspection {
   const boneSet = new Set(entries.map(([, item]) => item));
   const records: SkeletonBoneRecord[] = entries.map(([name, item], index) => {
     let depth = 0;
-    let parent = item.parent;
+    let parent: Entity | null = item.parent as Entity | null;
     while (parent) {
       if (boneSet.has(parent)) depth += 1;
-      parent = parent.parent;
+      parent = parent.parent as Entity | null;
     }
     const local = item.getLocalPosition();
     const world = item.getPosition();
