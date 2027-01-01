@@ -59,3 +59,6 @@ This is **not yet merged or deployed**. The v6 GLB remains the only loaded game 
 ## Stylised character feature branch
 
 Branch: `feature/stylized-character-foundation` (not yet merged). It preserves the v6 asset and existing movement state machine while introducing a core-rig compatibility report, standard runtime profile, race configuration templates, rigid-equipment sockets and low-cost developer FX previews. Review `STYLIZED-CHARACTER-FOUNDATION.md` and `CHARACTER-ASSET-ACCEPTANCE-CHECKLIST.md`.
+## Clothing and face starter systems
+
+The feature branch now includes a shared-skeleton outfit attachment helper with bone-name checks, a Head face socket, and primitive face-expression variants. Garments must be authored/exported against the same core bone names and bind/rest pose. No production clothing models or texture-based facial artwork are bundled yet.
