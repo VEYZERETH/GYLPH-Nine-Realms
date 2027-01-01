@@ -588,7 +588,7 @@ async function startFoundation(): Promise<void> {
   status.textContent =
     'Character ready · use joystick or WASD to move';
 
-  scene.textContent = 'Movement test ready';
+  scene.textContent = 'GYLPH Human block · movement test ready';
 
   console.info(
     '[GYLPH] Stage 2 movement test started.'
