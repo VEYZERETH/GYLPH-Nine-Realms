@@ -5,7 +5,8 @@ import characterModelUrl from '../../GYLPH_Master_Character_v6.glb?url';
 
 import { inspectSkeleton } from './inspectSkeleton';
 import { STANDARD_CHARACTER_PROFILE, type CharacterRuntimeTuning } from './characterProfiles';
-import { createCharacterSockets, type CharacterSocketName } from './characterSockets';
+import { attachSkinnedOutfitToCharacter, createCharacterSockets, type CharacterSocketName, type OutfitAttachReport } from './characterSockets';
+import { setCharacterFaceVariant, type FaceExpression } from './createFaceVariants';
 
 const TARGET_CHARACTER_HEIGHT = STANDARD_CHARACTER_PROFILE.targetHeightMetres;
 
@@ -53,6 +54,8 @@ export interface LoadedCharacter {
   skeletonInspection: ReturnType<typeof inspectSkeleton>;
   runtime: CharacterRuntimeTuning;
   sockets: Map<CharacterSocketName, Entity>;
+  attachOutfit(outfit: Entity): OutfitAttachReport;
+  setFace(expression: FaceExpression): Entity | null;
 }
 
 function collectBounds(character: Entity): ModelBounds {
@@ -287,7 +290,9 @@ export function loadCharacter(
             metrics,
             skeletonInspection,
             runtime: STANDARD_CHARACTER_PROFILE.runtime,
-            sockets
+            sockets,
+            attachOutfit: (outfit: Entity) => attachSkinnedOutfitToCharacter(character as Entity, outfit),
+            setFace: (expression: FaceExpression) => setCharacterFaceVariant(sockets, expression)
           });
         } catch (loadError) {
           character?.destroy();
