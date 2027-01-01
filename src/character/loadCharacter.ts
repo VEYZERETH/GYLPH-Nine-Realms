@@ -1,7 +1,7 @@
 import { AppBase, Entity } from 'playcanvas';
 import type { AnimTrack } from 'playcanvas';
 
-import characterModelUrl from '../../GYLPH_Master_Character_v6.glb?url';
+import characterModelUrl from '../../GYLPH_Human_Block_v1.gltf?url';
 
 import { inspectSkeleton } from './inspectSkeleton';
 import { STANDARD_CHARACTER_PROFILE, type CharacterRuntimeTuning } from './characterProfiles';
@@ -117,7 +117,7 @@ export function loadCharacter(
         if (error) {
           reject(
             new Error(
-              `Failed to load the character GLB: ${String(error)}`
+              `Failed to load the GYLPH Human character asset: ${String(error)}`
             )
           );
           return;
@@ -141,7 +141,7 @@ export function loadCharacter(
             castShadows: false
           });
 
-          character.name = 'GYLPH Master Character v6';
+          character.name = 'GYLPH Human — Block Vanguard v1';
 
           // Attach the character beneath the player root.
           parent.addChild(character);
