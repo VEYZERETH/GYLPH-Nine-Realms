@@ -2,7 +2,7 @@
 
 **Repository:** `VEYZERETH/GYLPH-Nine-Realms`  
 **Default branch:** `main`  
-**Current stage:** Stage 0 — Technical foundation and production workflow  
+**Current stage:** Character and movement prototype integration — technical preview  
 **Foundation package:** 0.1.0
 
 ## Approved technical direction
@@ -25,7 +25,7 @@ PlayCanvas was selected after the owner tested the actual v6 GLB on an Android p
 
 The old `GYLPH-Integration-Lab` repository remains untouched as a backup/reference. Its interdependent prototype gameplay scripts are not the new foundation.
 
-## Stage 0 progress
+## Foundation and movement-preview progress
 
 - [x] New repository established and checked.
 - [x] Approved v6 character asset and design references retained.
@@ -54,3 +54,4 @@ A feature branch, `feature/stylized-character-foundation`, now contains a propos
 - Race profile templates are documented for Dwarf, Angel, Snakefolk and Draconic characters.
 
 This is **not yet merged or deployed**. The v6 GLB remains the only loaded game character in this foundation. New race meshes, modular skinned clothing assets, face/eye/mouth variants, wing/tail animation assets and race-specific movement/collision controllers remain future production work. Review the feature branch and its GitHub Actions build before merging.
+\n\n## Stylised character feature branch\n\nBranch: `feature/stylized-character-foundation` (not yet merged). It preserves the v6 asset and existing movement state machine while introducing a core-rig compatibility report, standard runtime profile, race configuration templates, rigid-equipment sockets and low-cost developer FX previews. Review `STYLIZED-CHARACTER-FOUNDATION.md` and `CHARACTER-ASSET-ACCEPTANCE-CHECKLIST.md`.
