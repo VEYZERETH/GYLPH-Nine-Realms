@@ -80,3 +80,9 @@ The branch does not replace the original v6 asset or change the movement state m
 ## Stylised character and asset pipeline
 
 The proposed feature branch adds the 22-bone GYLPH core contract, race profile templates, modular rigid-equipment sockets and a developer FX preview. See STYLIZED-CHARACTER-FOUNDATION.md and CHARACTER-ASSET-ACCEPTANCE-CHECKLIST.md. The standard profile is wired to the current player controller; non-standard race profiles are configuration templates until their actual meshes and special controllers are authored.
+
+## Modular clothing and simple face foundation
+
+- Rigid accessories use named sockets (head, face, back, chest, hips, hands and feet).
+- Flexible clothing can be exported as skinned GLB parts using the same GYLPH core bones, scale and rest/bind pose. The runtime shared-skeleton outfit helper validates bone-name availability and rebinds each garment RenderComponent to the character's Hips root so it can share one skeleton instead of carrying a duplicate rig. A matching name list alone does not guarantee matching rest pose; test the outfit deformation before use.
+- Original block-character face variants are available in code: neutral, determined, hurt and surprised. They use simple eye, brow and mouth geometry attached to the Head face socket. Texture expressions and detailed facial animation remain future improvements.
