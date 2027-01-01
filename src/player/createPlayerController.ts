@@ -639,7 +639,10 @@ export function createPlayerController({
       } else {
         if (!fallingAnimationStarted) {
           if (fallClip) playAirClip(fallClip);
-          else if (animationLayer) animationLayer.pause();
+          else if (animationLayer) {
+            animationLayer.pause();
+            activeLocomotionState = null;
+          }
           fallingAnimationStarted = true;
         }
         movementState!.textContent = 'FALLING';
