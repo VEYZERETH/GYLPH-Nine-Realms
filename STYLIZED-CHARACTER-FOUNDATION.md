@@ -56,3 +56,11 @@ The runtime dimensions are profile-driven. Standard values remain unchanged. New
 ## Not included / not claimed complete
 
 No Dwarf, Angel, Snakefolk or Draconic finished mesh; no final clothing models; no face/eye/mouth asset pack; no full facial animation; no final combat animation library; no multiplayer VFX authority. Those require separate art and gameplay stages.
+
+## Shared-skeleton clothing and face variants
+
+Flexible clothing can be exported as separate skinned GLB meshes using the same GYLPH core bone names, scale and bind/rest pose. The runtime helper attachSkinnedOutfitToCharacter validates that the outfit's skinned mesh instances reference bone names present in the character, then points each outfit RenderComponent rootBone at the character's Hips entity so the garment shares the existing skeleton rather than duplicating it. The API reports missing bones and refuses incompatible assets. It cannot prove that an artist used the same inverse bind matrices/rest pose; validate the outfit against Idle, Walk, Jump, Fall, Landing and combat poses before accepting it.
+
+Rigid equipment such as swords, helmets and backpacks uses named sockets. Flexible garments use the shared-skeleton outfit path instead; do not parent a skinned jacket to a hand/back socket.
+
+A face socket is provided on Head. The initial face expression helper creates original low-poly neutral, determined, hurt and surprised eye/mouth variants from primitive geometry. These are starter expressions for block characters; texture atlases, blink timing, lip sync and morph-target facial animation remain later work.
