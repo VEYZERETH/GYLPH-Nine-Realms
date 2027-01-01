@@ -21,7 +21,7 @@ interface EffectInstance {
 function material(color: Color): StandardMaterial {
   const result = new StandardMaterial();
   result.diffuse = color;
-  result.emissive = color.clone().mulScalar(0.42);
+  result.emissive = new Color(color.r * 0.42, color.g * 0.42, color.b * 0.42);
   result.metalness = 0.08;
   result.gloss = 0.9;
   result.update();
