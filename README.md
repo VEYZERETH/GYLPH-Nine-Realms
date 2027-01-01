@@ -58,3 +58,16 @@ A successful GitHub Actions build is the first automated gate. The owner must th
 ## Rollback
 
 GitHub commits are the rollback points. To restore a known working version, use the repository's commit history and revert the foundation commit through GitHub. Do not delete the old `GYLPH-Integration-Lab` repository; it remains a separate backup/reference project.
+
+
+## Stylised GYLPH character foundation (feature branch)
+
+The proposed `feature/stylized-character-foundation` branch adds a reusable character contract while preserving the approved v6 GLB:
+
+- A 22-bone canonical animation-name list and a compatibility inspection report.
+- Standard, Dwarf, Angel, Snakefolk and Draconic profile templates with race-specific height, collision and camera starting values.
+- Named equipment sockets on the head, chest, back, hips, hands and feet for rigid gear; flexible clothing is expected to be skinned to the same core rig.
+- Profile-driven player collision dimensions and camera framing. The Standard profile exactly retains the existing 2.15 m height, 0.36 m radius, 1.95 m collision height, 1.20 m camera target and current camera distance limits.
+- A small developer-only procedural FX preview (blade slash, impact burst and ground slam).
+
+The branch does not replace the original v6 asset or change the movement state machine. The other race profiles are technical templates only; their actual meshes, wing/tail assets, face designs and special movement/collision still need to be authored and tested. See [STYLIZED-CHARACTER-FOUNDATION.md](STYLIZED-CHARACTER-FOUNDATION.md).
