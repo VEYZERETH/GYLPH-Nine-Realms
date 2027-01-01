@@ -5,6 +5,40 @@ import {
   StandardMaterial
 } from 'playcanvas';
 
+import {
+  STAGE2_COLLIDERS,
+  STAGE2_GROUND_Y
+} from '../player/kinematicCollision';
+
+function createMaterial(color: Color, metalness = 0.04, gloss = 0.28): StandardMaterial {
+  const material = new StandardMaterial();
+  material.diffuse = color;
+  material.metalness = metalness;
+  material.gloss = gloss;
+  material.update();
+  return material;
+}
+
+function addTrainingBlock(
+  app: AppBase,
+  collider: (typeof STAGE2_COLLIDERS)[number],
+  material: StandardMaterial
+): void {
+  const block = new Entity(collider.id);
+  block.addComponent('render', { type: 'box', material });
+  block.setLocalScale(
+    collider.maxX - collider.minX,
+    collider.maxY - collider.minY,
+    collider.maxZ - collider.minZ
+  );
+  block.setPosition(
+    (collider.minX + collider.maxX) / 2,
+    (collider.minY + collider.maxY) / 2,
+    (collider.minZ + collider.maxZ) / 2
+  );
+  app.root.addChild(block);
+}
+
 export function createFoundationScene(
   app: AppBase
 ): Entity {
@@ -76,9 +110,20 @@ export function createFoundationScene(
   });
 
   floor.setLocalScale(12, 1, 12);
-  floor.setPosition(0, -0.025, 0);
-
+  floor.setPosition(0, STAGE2_GROUND_Y - 0.025, 0);
   app.root.addChild(floor);
+
+  // Temporary visible geometry mirrors the controller's collision data.
+  addTrainingBlock(
+    app,
+    STAGE2_COLLIDERS[0],
+    createMaterial(new Color(0.34, 0.24, 0.16), 0.02, 0.2)
+  );
+  addTrainingBlock(
+    app,
+    STAGE2_COLLIDERS[1],
+    createMaterial(new Color(0.18, 0.28, 0.37), 0.06, 0.24)
+  );
 
   return camera;
 }
