@@ -133,7 +133,8 @@ export function createCombatEffects(app: AppBase) {
       }
     }
 
-    active.push({ root, kind, age: 0, duration: kind === 'bladeSlash' ? 0.48 : 0.82, parts: root.children.map((entity) => ({ entity, start: entity.getLocalPosition().clone(), velocity: { x: 0, y: 0, z: 0 }, spin: 0, baseScale: entity.getLocalScale().clone() })) });
+    const childEntities = root.children as unknown as Entity[];
+    active.push({ root, kind, age: 0, duration: kind === 'bladeSlash' ? 0.48 : 0.82, parts: childEntities.map((entity): EffectPart => ({ entity, start: { x: entity.getLocalPosition().x, y: entity.getLocalPosition().y, z: entity.getLocalPosition().z }, velocity: { x: 0, y: 0, z: 0 }, spin: 0, baseScale: { x: entity.getLocalScale().x, y: entity.getLocalScale().y, z: entity.getLocalScale().z } })) });
     // Keep the actual per-piece velocities created by the builder.
     const parts = active[active.length - 1].parts;
     for (let i = 0; i < parts.length; i++) {
