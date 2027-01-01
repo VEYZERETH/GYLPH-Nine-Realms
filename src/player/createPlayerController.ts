@@ -127,8 +127,6 @@ export function createPlayerController({
   const WALK_SPEED = 2.2;
   const SPRINT_SPEED = 4.4;
 
-  const ACCELERATION = 11;
-  const DECELERATION = 15;
   const TURN_SPEED = 12;
 
   const PLAYER_RADIUS = 0.36;
@@ -143,7 +141,6 @@ export function createPlayerController({
   const AIR_DRAG = 1.6;
   const GROUND_ACCELERATION = 13;
   const GROUND_DECELERATION = 19;
-  const AIR_TRANSITION_SECONDS = 0.12;
   const CAMERA_COLLISION_PADDING = 0.14;
   const groundY = STAGE2_GROUND_Y;
   const bounds = STAGE2_BOUNDS;
