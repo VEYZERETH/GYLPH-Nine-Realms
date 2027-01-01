@@ -530,12 +530,18 @@ async function startFoundation(): Promise<void> {
 
   const skeletonInspection =
     loadedCharacter.skeletonInspection;
+  const coreRigCompatibility = inspectCoreRig(
+    skeletonInspection.bones.map((bone) => bone.name)
+  );
 
   renderSkeletonReport(
     skeletonInspection,
     reportSummary,
     reportList
   );
+  reportSummary.textContent += coreRigCompatibility.compatible
+    ? ' · GYLPH core compatible'
+    : ` · missing ${coreRigCompatibility.missing.length} core bones`;
 
   setupReferenceClipPlayer(
     loadedCharacter,
@@ -571,6 +577,8 @@ async function startFoundation(): Promise<void> {
   console.group('[GYLPH] Character foundation');
 
   console.info('Character metrics:', metrics);
+  console.info('GYLPH core rig compatibility:', coreRigCompatibility);
+  console.info('Available equipment sockets:', [...loadedCharacter.sockets.keys()]);
 
   console.table(
     skeletonInspection.bones.map((bone) => ({
