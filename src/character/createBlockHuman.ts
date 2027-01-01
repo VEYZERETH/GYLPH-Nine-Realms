@@ -319,8 +319,8 @@ export function createBlockHuman(parent: Entity): {
     add(hip, side + '_Thigh_Plate', [0.28, 0.17, 0.30], { x: 0, y: -0.12, z: 0.02 }, armor);
     add(lowerLeg, side + '_Shin', [0.24, 0.38, 0.25], { x: 0, y: -0.19, z: 0 }, navy);
     add(lowerLeg, side + '_Knee_Guard', [0.255, 0.14, 0.28], { x: 0, y: -0.025, z: 0.12 }, armor);
-    add(foot, side + '_Boot', [0.29, 0.15, 0.42], { x: 0, y: 0, z: 0.06 }, navy);
-    add(toes, side + '_Toe_Cap', [0.27, 0.075, 0.19], { x: 0, y: 0, z: 0.045 }, armor);
+    add(foot, side + '_Boot', [0.29, 0.15, 0.42], { x: 0, y: -0.035, z: 0.06 }, navy);
+    add(toes, side + '_Toe_Cap', [0.27, 0.075, 0.19], { x: 0, y: -0.0375, z: 0.045 }, armor);
   }
 
   const sockets = createCharacterSockets(character);
