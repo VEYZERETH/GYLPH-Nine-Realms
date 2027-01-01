@@ -13,13 +13,7 @@ export interface GylphAnimationDriver {
 type Vec3 = { x: number; y: number; z: number };
 type BonePose = { rotation: Vec3; position: Vec3 };
 
-const CORE_BONES = [
-  'Root', 'Hips', 'Spine', 'Chest', 'UpperChest', 'Neck', 'Head',
-  'LeftShoulder', 'LeftUpperArm', 'LeftLowerArm', 'LeftHand',
-  'RightShoulder', 'RightUpperArm', 'RightLowerArm', 'RightHand',
-  'LeftUpperLeg', 'LeftLowerLeg', 'LeftFoot', 'LeftToes',
-  'RightUpperLeg', 'RightLowerLeg', 'RightFoot', 'RightToes'
-] as const;
+;
 
 function makeMaterial(color: Color, metalness = 0.08, gloss = 0.42): StandardMaterial {
   const material = new StandardMaterial();
@@ -292,9 +286,9 @@ export function createBlockHuman(parent: Entity): {
 
   // Neck, head, hair and the face socket all use the canonical head chain.
   add(neck, 'Neck_Guard', [0.22, 0.19, 0.22], { x: 0, y: 0, z: 0 }, navy);
-  add(head, 'Human_Head', [0.43, 0.44, 0.37], { x: 0, y: 0.018, z: 0 }, skin);
-  add(head, 'Hair_Cap', [0.45, 0.15, 0.40], { x: 0, y: 0.235, z: -0.005 }, hair);
-  add(head, 'Hair_Front', [0.28, 0.08, 0.045], { x: 0, y: 0.15, z: 0.205 }, hair);
+  add(head, 'Human_Head', [0.43, 0.42, 0.37], { x: 0, y: 0, z: 0 }, skin);
+  add(head, 'Hair_Cap', [0.45, 0.11, 0.40], { x: 0, y: 0.15, z: -0.005 }, hair);
+  add(head, 'Hair_Front', [0.28, 0.065, 0.045], { x: 0, y: 0.10, z: 0.205 }, hair);
 
   // Arms: shoulder → upper arm → forearm → hand.
   for (const side of ['Left', 'Right'] as const) {
