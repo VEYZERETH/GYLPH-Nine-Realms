@@ -4,8 +4,10 @@ import type { AnimTrack } from 'playcanvas';
 import characterModelUrl from '../../GYLPH_Master_Character_v6.glb?url';
 
 import { inspectSkeleton } from './inspectSkeleton';
+import { STANDARD_CHARACTER_PROFILE, type CharacterRuntimeTuning } from './characterProfiles';
+import { createCharacterSockets, type CharacterSocketName } from './characterSockets';
 
-const TARGET_CHARACTER_HEIGHT = 2.15;
+const TARGET_CHARACTER_HEIGHT = STANDARD_CHARACTER_PROFILE.targetHeightMetres;
 
 interface MeshInstanceInspection {
   aabb: {
@@ -49,6 +51,8 @@ export interface LoadedCharacter {
   referenceClips: CharacterClipInfo[];
   metrics: CharacterMetrics;
   skeletonInspection: ReturnType<typeof inspectSkeleton>;
+  runtime: CharacterRuntimeTuning;
+  sockets: Map<CharacterSocketName, Entity>;
 }
 
 function collectBounds(character: Entity): ModelBounds {
@@ -178,6 +182,10 @@ export function loadCharacter(
           const skeletonInspection =
             inspectSkeleton(character);
 
+          // Empty attachment points make rigid gear modular without changing
+          // the skin or the v6 animation hierarchy.
+          const sockets = createCharacterSockets(character);
+
           // Collect embedded reference animations.
           const referenceClips: CharacterClipInfo[] = [];
 
@@ -277,7 +285,9 @@ export function loadCharacter(
             entity: character,
             referenceClips,
             metrics,
-            skeletonInspection
+            skeletonInspection,
+            runtime: STANDARD_CHARACTER_PROFILE.runtime,
+            sockets
           });
         } catch (loadError) {
           character?.destroy();
