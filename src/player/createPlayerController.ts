@@ -7,7 +7,6 @@ import { capsuleIntersectsAabb, circleOverlapsAabbFootprint, getGroundSurfaceAt,
 
 interface PlayerControllerOptions {
   player: Entity;
-  character: Entity;
   camera: Entity;
   canvas: HTMLCanvasElement;
   referenceClips: CharacterClipInfo[];
@@ -31,12 +30,10 @@ const smoothFactor = (
   dt: number
 ): number => 1 - Math.exp(-speed * dt);
 
-const LOCOMOTION_TRANSITION_SECONDS = 0.22;
 const MOVEMENT_ANIMATION_THRESHOLD = 0.12;
 
 export function createPlayerController({
   player,
-  character,
   camera,
   canvas,
   referenceClips,
