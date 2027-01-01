@@ -34,6 +34,9 @@ import {
   createPlayerController
 } from './player/createPlayerController';
 
+import { createCombatEffects } from './fx/createCombatEffects';
+import { inspectCoreRig } from './character/characterProfiles';
+
 import './styles.css';
 
 const ENGINE_VERSION = '2.25.0';
