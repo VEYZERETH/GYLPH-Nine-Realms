@@ -1,14 +1,17 @@
 import { Entity } from 'playcanvas';
 import type { CharacterClipInfo } from '../character/loadCharacter';
+import { STANDARD_CHARACTER_PROFILE, type CharacterRuntimeTuning } from '../character/characterProfiles';
+import type { GylphAnimationDriver } from '../character/createBlockHuman';
 import type { AabbCollider } from './kinematicCollision';
 import { capsuleIntersectsAabb, circleOverlapsAabbFootprint, getGroundSurfaceAt, segmentAabbIntersectionT, STAGE2_BOUNDS, STAGE2_COLLIDERS, STAGE2_GROUND_Y } from './kinematicCollision';
 
 interface PlayerControllerOptions {
   player: Entity;
-  character: Entity;
   camera: Entity;
   canvas: HTMLCanvasElement;
   referenceClips: CharacterClipInfo[];
+  runtime?: CharacterRuntimeTuning;
+  animator: GylphAnimationDriver;
 }
 
 interface PointerPosition {
@@ -27,15 +30,15 @@ const smoothFactor = (
   dt: number
 ): number => 1 - Math.exp(-speed * dt);
 
-const LOCOMOTION_TRANSITION_SECONDS = 0.22;
 const MOVEMENT_ANIMATION_THRESHOLD = 0.12;
 
 export function createPlayerController({
   player,
-  character,
   camera,
   canvas,
-  referenceClips
+  referenceClips,
+  runtime = STANDARD_CHARACTER_PROFILE.runtime,
+  animator
 }: PlayerControllerOptions) {
   const stick = document.querySelector<HTMLDivElement>(
     '#move-stick'
@@ -74,16 +77,12 @@ export function createPlayerController({
   const jumpTakeoffClip = referenceClips.find((clip) => /jump.*(start|takeoff)|takeoff.*jump|^jump$/i.test(clip.displayName));
   const jumpLandingClip = referenceClips.find((clip) => /(jump.*land|landing|touchdown|land.*recover)/i.test(clip.displayName));
   const fallClip = referenceClips.find((clip) => /fall|airborne|freefall|falling/i.test(clip.displayName));
-
-  const animation = character.anim;
-  const animationLayer = animation?.baseLayer;
+  const collisionClip = referenceClips.find((clip) => /collision|rebound|hit/i.test(clip.displayName));
 
   let activeLocomotionState: string | null = null;
 
-  if (!animation || !animationLayer) {
-    console.error(
-      '[GYLPH] Character animation component is unavailable.'
-    );
+  if (!animator) {
+    console.error('[GYLPH] The block-character animation driver is unavailable.');
   }
 
   if (!idleClip || !walkClip || !sprintClip) {
@@ -101,7 +100,7 @@ export function createPlayerController({
   function setLocomotionAnimation(
     clip: CharacterClipInfo | undefined
   ): void {
-    if (!clip || !animation || !animationLayer) {
+    if (!clip || !animator) {
       return;
     }
 
@@ -109,17 +108,7 @@ export function createPlayerController({
       return;
     }
 
-    animation.playing = true;
-
-    if (activeLocomotionState === null) {
-      animationLayer.play(clip.stateName);
-    } else {
-      animationLayer.transition(
-        clip.stateName,
-        LOCOMOTION_TRANSITION_SECONDS
-      );
-    }
-
+    animator.play(clip.displayName, true);
     activeLocomotionState = clip.stateName;
   }
 
@@ -129,8 +118,10 @@ export function createPlayerController({
 
   const TURN_SPEED = 12;
 
-  const PLAYER_RADIUS = 0.36;
-  const PLAYER_HEIGHT = 1.95;
+  // These values are profile-driven. The standard profile intentionally
+  // matches the original Stage 2 controller values exactly.
+  const PLAYER_RADIUS = runtime.collisionRadius;
+  const PLAYER_HEIGHT = runtime.collisionHeight;
   const GRAVITY = 22;
   const JUMP_HEIGHT = 1.35;
   const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
@@ -147,12 +138,12 @@ export function createPlayerController({
   const colliders: readonly AabbCollider[] = STAGE2_COLLIDERS;
 
   // Camera configuration.
-  const MIN_CAMERA_DISTANCE = 2.8;
-  const MAX_CAMERA_DISTANCE = 8.5;
+  const MIN_CAMERA_DISTANCE = runtime.cameraMinDistance;
+  const MAX_CAMERA_DISTANCE = runtime.cameraMaxDistance;
 
   let cameraYaw = 0;
   let cameraPitch = 0.24;
-  let cameraDistance = 4.6;
+  let cameraDistance = runtime.cameraInitialDistance;
 
   // Actual horizontal velocity.
   let velocityX = 0;
@@ -163,6 +154,8 @@ export function createPlayerController({
   let coyoteTime = COYOTE_TIME_SECONDS;
   let jumpBuffer = 0;
   let landingRemaining = 0;
+  let collisionRemaining = 0;
+  let collisionCooldown = 0;
   let fallingAnimationStarted = false;
 
   const keys = new Set<string>();
@@ -482,7 +475,7 @@ export function createPlayerController({
     const position = player.getPosition();
 
     const targetX = position.x;
-    const targetY = position.y + 1.2;
+    const targetY = position.y + runtime.cameraTargetHeight;
     const targetZ = position.z;
 
     const horizontalDistance =
@@ -523,9 +516,8 @@ export function createPlayerController({
   }
 
   function playAirClip(clip: CharacterClipInfo | undefined): void {
-    if (!clip || !animation || !animationLayer) return;
-    animation.playing = true;
-    animationLayer.play(clip.stateName);
+    if (!clip || !animator) return;
+    animator.play(clip.displayName, clip.displayName === 'Fall');
     activeLocomotionState = clip.stateName;
   }
 
@@ -533,6 +525,8 @@ export function createPlayerController({
     dt = clamp(dt, 0, 0.05);
     if (dt <= 0) return;
     jumpBuffer = Math.max(0, jumpBuffer - dt);
+    collisionCooldown = Math.max(0, collisionCooldown - dt);
+    if (collisionRemaining > 0) collisionRemaining = Math.max(0, collisionRemaining - dt);
 
     const input = getMovementInput();
     const sinYaw = Math.sin(cameraYaw);
@@ -564,9 +558,24 @@ export function createPlayerController({
     const position = player.getPosition();
     let nextX = clamp(position.x + velocityX * dt, bounds.minX + PLAYER_RADIUS, bounds.maxX - PLAYER_RADIUS);
     let nextZ = position.z;
-    if (isBodyBlocked(nextX, position.z, position.y)) { nextX = position.x; velocityX = 0; }
+    let collidedX = false;
+    let collidedZ = false;
+    if (isBodyBlocked(nextX, position.z, position.y)) {
+      collidedX = Math.abs(velocityX) > 0.24;
+      nextX = position.x;
+      velocityX = collidedX ? -Math.sign(velocityX) * 0.9 : 0;
+    }
     nextZ = clamp(position.z + velocityZ * dt, bounds.minZ + PLAYER_RADIUS, bounds.maxZ - PLAYER_RADIUS);
-    if (isBodyBlocked(nextX, nextZ, position.y)) { nextZ = position.z; velocityZ = 0; }
+    if (isBodyBlocked(nextX, nextZ, position.y)) {
+      collidedZ = Math.abs(velocityZ) > 0.24;
+      nextZ = position.z;
+      velocityZ = collidedZ ? -Math.sign(velocityZ) * 0.9 : 0;
+    }
+    if ((collidedX || collidedZ) && grounded && requestedMovement && collisionCooldown <= 0 && collisionClip) {
+      playAirClip(collisionClip);
+      collisionRemaining = Math.max(0.25, collisionClip.durationSeconds);
+      collisionCooldown = Math.max(0.55, collisionRemaining + 0.12);
+    }
 
     let nextY = position.y;
     if (grounded) {
@@ -630,14 +639,16 @@ export function createPlayerController({
       player.setEulerAngles(0, playerYaw, 0);
     }
 
-    if (!grounded) {
+    if (collisionRemaining > 0) {
+      movementState!.textContent = 'REBOUND';
+    } else if (!grounded) {
       if (verticalVelocity > 0.08) {
         movementState!.textContent = 'JUMPING';
       } else {
         if (!fallingAnimationStarted) {
           if (fallClip) playAirClip(fallClip);
-          else if (animationLayer) {
-            animationLayer.pause();
+          else if (animator) {
+            animator.pause();
             activeLocomotionState = null;
           }
           fallingAnimationStarted = true;
@@ -648,6 +659,7 @@ export function createPlayerController({
       landingRemaining = Math.max(0, landingRemaining - dt);
       movementState!.textContent = 'LANDING';
     } else {
+      if (activeLocomotionState === collisionClip?.stateName) activeLocomotionState = null;
       const actualSpeed = Math.hypot(velocityX, velocityZ);
       const moving = actualSpeed > MOVEMENT_ANIMATION_THRESHOLD;
       if (!moving) {
@@ -663,6 +675,7 @@ export function createPlayerController({
     }
     movementState!.dataset.state = movementState!.textContent.toLowerCase();
     updateCamera(dt);
+    animator?.update(dt);
   }
 
   // Start with the real idle animation.

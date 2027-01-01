@@ -413,3 +413,61 @@ body {
     bottom: 16px;
   }
 }
+
+
+/* Developer-only procedural effects preview. Collapsed by default on mobile. */
+.fx-preview {
+  position: absolute;
+  z-index: 8;
+  top: max(78px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  max-width: min(190px, 46vw);
+  pointer-events: auto;
+  font-size: 10px;
+}
+.fx-preview summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 11px;
+  border: 1px solid rgba(190, 117, 255, .55);
+  border-radius: 999px;
+  background: rgba(22, 14, 35, .92);
+  color: #ead8ff;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .11em;
+  text-align: center;
+  touch-action: manipulation;
+}
+.fx-preview summary::-webkit-details-marker { display: none; }
+.fx-preview[open] {
+  width: min(205px, 54vw);
+  padding: 7px;
+  border: 1px solid rgba(190, 117, 255, .34);
+  border-radius: 13px;
+  background: rgba(10, 13, 22, .95);
+  box-shadow: 0 10px 28px rgba(0,0,0,.35);
+}
+.fx-preview[open] summary {
+  border: 0;
+  padding: 5px 4px 9px;
+  background: transparent;
+}
+.fx-preview-actions {
+  display: grid;
+  gap: 6px;
+}
+.fx-preview-actions button {
+  min-height: 36px;
+  border: 1px solid rgba(190, 117, 255, .35);
+  border-radius: 8px;
+  background: rgba(65, 35, 88, .65);
+  color: #f1e8ff;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  touch-action: manipulation;
+}
+.fx-preview-actions button:active {
+  background: rgba(119, 64, 155, .85);
+}

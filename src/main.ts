@@ -34,11 +34,13 @@ import {
   createPlayerController
 } from './player/createPlayerController';
 
+import { createCombatEffects } from './fx/createCombatEffects';
+import { inspectCoreRig } from './character/characterProfiles';
+
 import './styles.css';
 
 const ENGINE_VERSION = '2.25.0';
 const MAX_PIXEL_RATIO = 1.5;
-const REFERENCE_TRANSITION_SECONDS = 0.35;
 
 const canvas = document.querySelector<HTMLCanvasElement>(
   '#application'
@@ -201,10 +203,9 @@ function setupReferenceClipPlayer(
 
   select.replaceChildren();
 
-  const animation = character.entity.anim;
-  const layer = animation?.baseLayer;
+  const animator = character.animator;
 
-  if (!animation || !layer) {
+  if (!animator) {
     throw new Error(
       'The reference animation component is unavailable.'
     );
@@ -261,29 +262,19 @@ function setupReferenceClipPlayer(
       return;
     }
 
-    const currentAnimation = character.entity.anim;
-    const currentLayer = currentAnimation?.baseLayer;
+    const currentAnimator = character.animator;
 
-    if (!currentAnimation || !currentLayer) {
+    if (!currentAnimator) {
       status.textContent =
         'The animation component is unavailable.';
 
       return;
     }
 
-    currentAnimation.playing = true;
-
-    if (
-      activeStateName === null ||
-      activeStateName === selected.stateName
-    ) {
-      currentLayer.play(selected.stateName);
-    } else {
-      currentLayer.transition(
-        selected.stateName,
-        REFERENCE_TRANSITION_SECONDS
-      );
-    }
+    currentAnimator.play(
+      selected.displayName,
+      ['Idle', 'Walk', 'Sprint', 'Fall'].includes(selected.displayName)
+    );
 
     activeStateName = selected.stateName;
     pauseButton.disabled = false;
@@ -296,13 +287,13 @@ function setupReferenceClipPlayer(
   });
 
   pauseButton.addEventListener('click', () => {
-    const currentAnimation = character.entity.anim;
+    const currentAnimator = character.animator;
 
-    if (!currentAnimation) {
+    if (!currentAnimator) {
       return;
     }
 
-    currentAnimation.playing = false;
+    currentAnimator.pause();
     pauseButton.disabled = true;
 
     summary.textContent =
@@ -461,6 +452,7 @@ async function startFoundation(): Promise<void> {
   const playerRoot = new Entity('Player Root');
 
   app.root.addChild(playerRoot);
+  const combatEffects = createCombatEffects(app);
 
   let playerController: ReturnType<
     typeof createPlayerController
@@ -486,6 +478,7 @@ async function startFoundation(): Promise<void> {
   app.on('update', (dt: number) => {
     // Update player movement every frame.
     playerController?.update(dt);
+    combatEffects.update(dt);
 
     // Display average FPS.
     elapsed += dt;
@@ -514,7 +507,7 @@ async function startFoundation(): Promise<void> {
   updateDiagnostics();
 
   status.textContent =
-    'Loading GYLPH v6 character…';
+    'Building GYLPH Human block character…';
 
   scene.textContent = 'Loading character';
 
@@ -528,12 +521,18 @@ async function startFoundation(): Promise<void> {
 
   const skeletonInspection =
     loadedCharacter.skeletonInspection;
+  const coreRigCompatibility = inspectCoreRig(
+    skeletonInspection.bones.map((bone) => bone.name)
+  );
 
   renderSkeletonReport(
     skeletonInspection,
     reportSummary,
     reportList
   );
+  reportSummary.textContent += coreRigCompatibility.compatible
+    ? ' · GYLPH core compatible'
+    : ` · missing ${coreRigCompatibility.missing.length} core bones`;
 
   setupReferenceClipPlayer(
     loadedCharacter,
@@ -547,15 +546,30 @@ async function startFoundation(): Promise<void> {
   // Activate player movement and camera controls.
   playerController = createPlayerController({
   player: playerRoot,
-  character: loadedCharacter.entity,
   camera: foundationCamera,
   canvas: targetCanvas,
-  referenceClips: loadedCharacter.referenceClips
+  referenceClips: loadedCharacter.referenceClips,
+  runtime: loadedCharacter.runtime,
+  animator: loadedCharacter.animator
 });
+
+  // These developer-only buttons preview lightweight effects without adding
+  // damage, hit detection, networking or permanent combat bindings.
+  const effectButtons: Array<[string, 'bladeSlash' | 'impactBurst' | 'groundSlam']> = [
+    ['#fx-slash-button', 'bladeSlash'],
+    ['#fx-burst-button', 'impactBurst'],
+    ['#fx-slam-button', 'groundSlam']
+  ];
+  for (const [selector, kind] of effectButtons) {
+    const button = document.querySelector<HTMLButtonElement>(selector);
+    button?.addEventListener('click', () => combatEffects.trigger(kind, playerRoot));
+  }
 
   console.group('[GYLPH] Character foundation');
 
   console.info('Character metrics:', metrics);
+  console.info('GYLPH core rig compatibility:', coreRigCompatibility);
+  console.info('Available equipment sockets:', [...loadedCharacter.sockets.keys()]);
 
   console.table(
     skeletonInspection.bones.map((bone) => ({
@@ -574,7 +588,7 @@ async function startFoundation(): Promise<void> {
   status.textContent =
     'Character ready · use joystick or WASD to move';
 
-  scene.textContent = 'Movement test ready';
+  scene.textContent = 'GYLPH Human block · movement test ready';
 
   console.info(
     '[GYLPH] Stage 2 movement test started.'
