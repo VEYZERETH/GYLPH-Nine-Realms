@@ -33,7 +33,7 @@ const SOCKET_DEFINITIONS: Array<{
 
 function findDescendant(root: Entity, name: string): Entity | null {
   if (root.name === name) return root;
-  for (const child of root.children) {
+  for (const child of root.children as unknown as Entity[]) {
     const found = findDescendant(child, name);
     if (found) return found;
   }
