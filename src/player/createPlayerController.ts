@@ -1,6 +1,7 @@
 import { Entity } from 'playcanvas';
 import type { CharacterClipInfo } from '../character/loadCharacter';
 import { STANDARD_CHARACTER_PROFILE, type CharacterRuntimeTuning } from '../character/characterProfiles';
+import type { GylphAnimationDriver } from '../character/createBlockHuman';
 import type { AabbCollider } from './kinematicCollision';
 import { capsuleIntersectsAabb, circleOverlapsAabbFootprint, getGroundSurfaceAt, segmentAabbIntersectionT, STAGE2_BOUNDS, STAGE2_COLLIDERS, STAGE2_GROUND_Y } from './kinematicCollision';
 
@@ -11,6 +12,7 @@ interface PlayerControllerOptions {
   canvas: HTMLCanvasElement;
   referenceClips: CharacterClipInfo[];
   runtime?: CharacterRuntimeTuning;
+  animator: GylphAnimationDriver;
 }
 
 interface PointerPosition {
@@ -38,7 +40,8 @@ export function createPlayerController({
   camera,
   canvas,
   referenceClips,
-  runtime = STANDARD_CHARACTER_PROFILE.runtime
+  runtime = STANDARD_CHARACTER_PROFILE.runtime,
+  animator
 }: PlayerControllerOptions) {
   const stick = document.querySelector<HTMLDivElement>(
     '#move-stick'
@@ -79,15 +82,10 @@ export function createPlayerController({
   const fallClip = referenceClips.find((clip) => /fall|airborne|freefall|falling/i.test(clip.displayName));
   const collisionClip = referenceClips.find((clip) => /collision|rebound|hit/i.test(clip.displayName));
 
-  const animation = character.anim;
-  const animationLayer = animation?.baseLayer;
-
   let activeLocomotionState: string | null = null;
 
-  if (!animation || !animationLayer) {
-    console.error(
-      '[GYLPH] Character animation component is unavailable.'
-    );
+  if (!animator) {
+    console.error('[GYLPH] The block-character animation driver is unavailable.');
   }
 
   if (!idleClip || !walkClip || !sprintClip) {
@@ -105,7 +103,7 @@ export function createPlayerController({
   function setLocomotionAnimation(
     clip: CharacterClipInfo | undefined
   ): void {
-    if (!clip || !animation || !animationLayer) {
+    if (!clip || !animator) {
       return;
     }
 
@@ -113,17 +111,7 @@ export function createPlayerController({
       return;
     }
 
-    animation.playing = true;
-
-    if (activeLocomotionState === null) {
-      animationLayer.play(clip.stateName);
-    } else {
-      animationLayer.transition(
-        clip.stateName,
-        LOCOMOTION_TRANSITION_SECONDS
-      );
-    }
-
+    animator.play(clip.displayName, true);
     activeLocomotionState = clip.stateName;
   }
 
@@ -531,9 +519,8 @@ export function createPlayerController({
   }
 
   function playAirClip(clip: CharacterClipInfo | undefined): void {
-    if (!clip || !animation || !animationLayer) return;
-    animation.playing = true;
-    animationLayer.play(clip.stateName);
+    if (!clip || !animator) return;
+    animator.play(clip.displayName, clip.displayName === 'Fall');
     activeLocomotionState = clip.stateName;
   }
 
@@ -663,8 +650,8 @@ export function createPlayerController({
       } else {
         if (!fallingAnimationStarted) {
           if (fallClip) playAirClip(fallClip);
-          else if (animationLayer) {
-            animationLayer.pause();
+          else if (animator) {
+            animator.pause();
             activeLocomotionState = null;
           }
           fallingAnimationStarted = true;
@@ -691,6 +678,7 @@ export function createPlayerController({
     }
     movementState!.dataset.state = movementState!.textContent.toLowerCase();
     updateCamera(dt);
+    animator?.update(dt);
   }
 
   // Start with the real idle animation.
