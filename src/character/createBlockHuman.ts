@@ -266,7 +266,6 @@ export function createBlockHuman(parent: Entity): {
   const skin = makeMaterial(new Color(0.58, 0.36, 0.24), 0.0, 0.82);
   const hair = makeMaterial(new Color(0.025, 0.035, 0.055), 0.02, 0.65);
   const gold = makeMaterial(new Color(0.65, 0.43, 0.16), 0.48, 0.38);
-  const dark = makeMaterial(new Color(0.012, 0.019, 0.03), 0.0, 0.5);
   let meshCount = 0;
   const add = (...args: Parameters<typeof block>): Entity => {
     meshCount += 1;
