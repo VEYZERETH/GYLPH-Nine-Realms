@@ -461,6 +461,7 @@ async function startFoundation(): Promise<void> {
   const playerRoot = new Entity('Player Root');
 
   app.root.addChild(playerRoot);
+  const combatEffects = createCombatEffects(app);
 
   let playerController: ReturnType<
     typeof createPlayerController
@@ -486,6 +487,7 @@ async function startFoundation(): Promise<void> {
   app.on('update', (dt: number) => {
     // Update player movement every frame.
     playerController?.update(dt);
+    combatEffects.update(dt);
 
     // Display average FPS.
     elapsed += dt;
@@ -550,8 +552,21 @@ async function startFoundation(): Promise<void> {
   character: loadedCharacter.entity,
   camera: foundationCamera,
   canvas: targetCanvas,
-  referenceClips: loadedCharacter.referenceClips
+  referenceClips: loadedCharacter.referenceClips,
+  runtime: loadedCharacter.runtime
 });
+
+  // These developer-only buttons preview lightweight effects without adding
+  // damage, hit detection, networking or permanent combat bindings.
+  const effectButtons: Array<[string, 'bladeSlash' | 'impactBurst' | 'groundSlam']> = [
+    ['#fx-slash-button', 'bladeSlash'],
+    ['#fx-burst-button', 'impactBurst'],
+    ['#fx-slam-button', 'groundSlam']
+  ];
+  for (const [selector, kind] of effectButtons) {
+    const button = document.querySelector<HTMLButtonElement>(selector);
+    button?.addEventListener('click', () => combatEffects.trigger(kind, playerRoot));
+  }
 
   console.group('[GYLPH] Character foundation');
 
