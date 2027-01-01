@@ -77,6 +77,7 @@ export function createPlayerController({
   const jumpTakeoffClip = referenceClips.find((clip) => /jump.*(start|takeoff)|takeoff.*jump|^jump$/i.test(clip.displayName));
   const jumpLandingClip = referenceClips.find((clip) => /(jump.*land|landing|touchdown|land.*recover)/i.test(clip.displayName));
   const fallClip = referenceClips.find((clip) => /fall|airborne|freefall|falling/i.test(clip.displayName));
+  const collisionClip = referenceClips.find((clip) => /collision|rebound|hit/i.test(clip.displayName));
 
   const animation = character.anim;
   const animationLayer = animation?.baseLayer;
@@ -168,6 +169,8 @@ export function createPlayerController({
   let coyoteTime = COYOTE_TIME_SECONDS;
   let jumpBuffer = 0;
   let landingRemaining = 0;
+  let collisionRemaining = 0;
+  let collisionCooldown = 0;
   let fallingAnimationStarted = false;
 
   const keys = new Set<string>();
@@ -538,6 +541,8 @@ export function createPlayerController({
     dt = clamp(dt, 0, 0.05);
     if (dt <= 0) return;
     jumpBuffer = Math.max(0, jumpBuffer - dt);
+    collisionCooldown = Math.max(0, collisionCooldown - dt);
+    if (collisionRemaining > 0) collisionRemaining = Math.max(0, collisionRemaining - dt);
 
     const input = getMovementInput();
     const sinYaw = Math.sin(cameraYaw);
@@ -569,9 +574,24 @@ export function createPlayerController({
     const position = player.getPosition();
     let nextX = clamp(position.x + velocityX * dt, bounds.minX + PLAYER_RADIUS, bounds.maxX - PLAYER_RADIUS);
     let nextZ = position.z;
-    if (isBodyBlocked(nextX, position.z, position.y)) { nextX = position.x; velocityX = 0; }
+    let collidedX = false;
+    let collidedZ = false;
+    if (isBodyBlocked(nextX, position.z, position.y)) {
+      collidedX = Math.abs(velocityX) > 0.24;
+      nextX = position.x;
+      velocityX = collidedX ? -Math.sign(velocityX) * 0.9 : 0;
+    }
     nextZ = clamp(position.z + velocityZ * dt, bounds.minZ + PLAYER_RADIUS, bounds.maxZ - PLAYER_RADIUS);
-    if (isBodyBlocked(nextX, nextZ, position.y)) { nextZ = position.z; velocityZ = 0; }
+    if (isBodyBlocked(nextX, nextZ, position.y)) {
+      collidedZ = Math.abs(velocityZ) > 0.24;
+      nextZ = position.z;
+      velocityZ = collidedZ ? -Math.sign(velocityZ) * 0.9 : 0;
+    }
+    if ((collidedX || collidedZ) && grounded && requestedMovement && collisionCooldown <= 0 && collisionClip) {
+      playAirClip(collisionClip);
+      collisionRemaining = Math.max(0.25, collisionClip.durationSeconds);
+      collisionCooldown = Math.max(0.55, collisionRemaining + 0.12);
+    }
 
     let nextY = position.y;
     if (grounded) {
@@ -635,7 +655,9 @@ export function createPlayerController({
       player.setEulerAngles(0, playerYaw, 0);
     }
 
-    if (!grounded) {
+    if (collisionRemaining > 0) {
+      movementState!.textContent = 'REBOUND';
+    } else if (!grounded) {
       if (verticalVelocity > 0.08) {
         movementState!.textContent = 'JUMPING';
       } else {
@@ -653,6 +675,7 @@ export function createPlayerController({
       landingRemaining = Math.max(0, landingRemaining - dt);
       movementState!.textContent = 'LANDING';
     } else {
+      if (activeLocomotionState === collisionClip?.stateName) activeLocomotionState = null;
       const actualSpeed = Math.hypot(velocityX, velocityZ);
       const moving = actualSpeed > MOVEMENT_ANIMATION_THRESHOLD;
       if (!moving) {
