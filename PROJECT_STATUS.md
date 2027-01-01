@@ -54,4 +54,8 @@ A feature branch, `feature/stylized-character-foundation`, now contains a propos
 - Race profile templates are documented for Dwarf, Angel, Snakefolk and Draconic characters.
 
 This is **not yet merged or deployed**. The v6 GLB remains the only loaded game character in this foundation. New race meshes, modular skinned clothing assets, face/eye/mouth variants, wing/tail animation assets and race-specific movement/collision controllers remain future production work. Review the feature branch and its GitHub Actions build before merging.
-\n\n## Stylised character feature branch\n\nBranch: `feature/stylized-character-foundation` (not yet merged). It preserves the v6 asset and existing movement state machine while introducing a core-rig compatibility report, standard runtime profile, race configuration templates, rigid-equipment sockets and low-cost developer FX previews. Review `STYLIZED-CHARACTER-FOUNDATION.md` and `CHARACTER-ASSET-ACCEPTANCE-CHECKLIST.md`.
+
+
+## Stylised character feature branch
+
+Branch: `feature/stylized-character-foundation` (not yet merged). It preserves the v6 asset and existing movement state machine while introducing a core-rig compatibility report, standard runtime profile, race configuration templates, rigid-equipment sockets and low-cost developer FX previews. Review `STYLIZED-CHARACTER-FOUNDATION.md` and `CHARACTER-ASSET-ACCEPTANCE-CHECKLIST.md`.
