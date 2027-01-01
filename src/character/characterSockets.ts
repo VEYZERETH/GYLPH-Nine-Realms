@@ -2,6 +2,7 @@ import { Entity } from 'playcanvas';
 
 export type CharacterSocketName =
   | 'head'
+  | 'face'
   | 'back'
   | 'chest'
   | 'hips'
@@ -22,6 +23,7 @@ const SOCKET_DEFINITIONS: Array<{
   offset: SocketOffset;
 }> = [
   { name: 'head', bone: 'Head', offset: { position: { x: 0, y: 0.08, z: 0 } } },
+  { name: 'face', bone: 'Head', offset: { position: { x: 0, y: -0.025, z: 0.13 } } },
   { name: 'back', bone: 'UpperChest', offset: { position: { x: 0, y: 0.02, z: -0.18 }, euler: { x: 0, y: 180, z: 0 } } },
   { name: 'chest', bone: 'Chest', offset: { position: { x: 0, y: 0, z: 0.1 } } },
   { name: 'hips', bone: 'Hips', offset: {} },
@@ -85,4 +87,107 @@ export function attachRigidEquipment(
   const scale = offset.scale ?? 1;
   item.setLocalScale(scale, scale, scale);
   return true;
+}
+
+
+export interface OutfitAttachReport {
+  attached: boolean;
+  skinnedParts: number;
+  missingBones: string[];
+  unskinnedParts: number;
+  message: string;
+}
+
+function collectNamedEntities(root: Entity): Map<string, Entity> {
+  const result = new Map<string, Entity>();
+  const visit = (node: Entity): void => {
+    if (node.name) result.set(node.name, node);
+    for (const child of node.children as unknown as Entity[]) visit(child);
+  };
+  visit(root);
+  return result;
+}
+
+/**
+ * Shares the character's existing Hips-rooted skeleton with an outfit GLB.
+ *
+ * Export the garment against the same GYLPH core rig, bone names, scale and
+ * rest/bind pose. Each skinned RenderComponent is rebound to the target Hips
+ * entity; rigid accessories should use attachRigidEquipment instead.
+ */
+export function attachSkinnedOutfitToCharacter(
+  character: Entity,
+  outfit: Entity
+): OutfitAttachReport {
+  const targetBones = collectNamedEntities(character);
+  const rootBone = targetBones.get('Hips');
+  if (!rootBone) {
+    return {
+      attached: false,
+      skinnedParts: 0,
+      missingBones: ['Hips'],
+      unskinnedParts: 0,
+      message: 'The character does not contain the required Hips root bone.'
+    };
+  }
+
+  const renderNodes: Entity[] = [];
+  const missingBones = new Set<string>();
+  let skinnedParts = 0;
+  let unskinnedParts = 0;
+
+  const visit = (node: Entity): void => {
+    if (node.render) {
+      const instances = node.render.meshInstances;
+      if (instances.length) {
+        const skinned = instances.filter((instance) => !!instance.skinInstance);
+        if (skinned.length === 0) unskinnedParts += instances.length;
+        for (const instance of skinned) {
+          const sourceBones = instance.skinInstance?.bones ?? [];
+          for (const sourceBone of sourceBones) {
+            if (!targetBones.has(sourceBone.name)) missingBones.add(sourceBone.name);
+          }
+          skinnedParts += 1;
+        }
+        if (skinned.length) renderNodes.push(node);
+      }
+    }
+    for (const child of node.children as unknown as Entity[]) visit(child);
+  };
+  visit(outfit);
+
+  if (!skinnedParts) {
+    return {
+      attached: false,
+      skinnedParts: 0,
+      missingBones: [],
+      unskinnedParts,
+      message: 'No skinned outfit meshes were found. Use a skinned GLB for flexible clothing or a rigid socket for hard equipment.'
+    };
+  }
+
+  if (missingBones.size) {
+    const missing = [...missingBones].sort();
+    return {
+      attached: false,
+      skinnedParts,
+      missingBones: missing,
+      unskinnedParts,
+      message: `Outfit uses bones missing from the character: ${missing.join(', ')}.`
+    };
+  }
+
+  // A single shared skeleton is cheaper than cloning one full rig per garment.
+  for (const node of renderNodes) {
+    if (node.render) node.render.rootBone = rootBone;
+  }
+  character.addChild(outfit);
+
+  return {
+    attached: true,
+    skinnedParts,
+    missingBones: [],
+    unskinnedParts,
+    message: `Attached ${skinnedParts} skinned outfit part(s) to the shared GYLPH skeleton.`
+  };
 }
