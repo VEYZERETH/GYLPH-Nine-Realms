@@ -13,8 +13,6 @@ export interface GylphAnimationDriver {
 type Vec3 = { x: number; y: number; z: number };
 type BonePose = { rotation: Vec3; position: Vec3 };
 
-;
-
 function makeMaterial(color: Color, metalness = 0.08, gloss = 0.42): StandardMaterial {
   const material = new StandardMaterial();
   material.diffuse = color;
