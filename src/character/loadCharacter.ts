@@ -89,8 +89,8 @@ export async function loadCharacter(
 
   const metrics: CharacterMetrics = {
     height: STANDARD_CHARACTER_PROFILE.targetHeightMetres,
-    width: 1.95,
-    depth: 0.46,
+    width: 2.14,
+    depth: 0.55,
     meshCount: built.meshCount,
     materialCount: 6,
     boneCount: skeletonInspection.uniqueBoneCount,
