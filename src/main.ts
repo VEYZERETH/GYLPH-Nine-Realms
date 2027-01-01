@@ -204,10 +204,9 @@ function setupReferenceClipPlayer(
 
   select.replaceChildren();
 
-  const animation = character.entity.anim;
-  const layer = animation?.baseLayer;
+  const animator = character.animator;
 
-  if (!animation || !layer) {
+  if (!animator) {
     throw new Error(
       'The reference animation component is unavailable.'
     );
@@ -264,29 +263,19 @@ function setupReferenceClipPlayer(
       return;
     }
 
-    const currentAnimation = character.entity.anim;
-    const currentLayer = currentAnimation?.baseLayer;
+    const currentAnimator = character.animator;
 
-    if (!currentAnimation || !currentLayer) {
+    if (!currentAnimator) {
       status.textContent =
         'The animation component is unavailable.';
 
       return;
     }
 
-    currentAnimation.playing = true;
-
-    if (
-      activeStateName === null ||
-      activeStateName === selected.stateName
-    ) {
-      currentLayer.play(selected.stateName);
-    } else {
-      currentLayer.transition(
-        selected.stateName,
-        REFERENCE_TRANSITION_SECONDS
-      );
-    }
+    currentAnimator.play(
+      selected.displayName,
+      ['Idle', 'Walk', 'Sprint', 'Fall'].includes(selected.displayName)
+    );
 
     activeStateName = selected.stateName;
     pauseButton.disabled = false;
@@ -299,13 +288,13 @@ function setupReferenceClipPlayer(
   });
 
   pauseButton.addEventListener('click', () => {
-    const currentAnimation = character.entity.anim;
+    const currentAnimator = character.animator;
 
-    if (!currentAnimation) {
+    if (!currentAnimator) {
       return;
     }
 
-    currentAnimation.playing = false;
+    currentAnimator.pause();
     pauseButton.disabled = true;
 
     summary.textContent =
@@ -519,7 +508,7 @@ async function startFoundation(): Promise<void> {
   updateDiagnostics();
 
   status.textContent =
-    'Loading GYLPH v6 character…';
+    'Building GYLPH Human block character…';
 
   scene.textContent = 'Loading character';
 
@@ -562,7 +551,8 @@ async function startFoundation(): Promise<void> {
   camera: foundationCamera,
   canvas: targetCanvas,
   referenceClips: loadedCharacter.referenceClips,
-  runtime: loadedCharacter.runtime
+  runtime: loadedCharacter.runtime,
+  animator: loadedCharacter.animator
 });
 
   // These developer-only buttons preview lightweight effects without adding
