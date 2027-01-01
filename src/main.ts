@@ -41,7 +41,6 @@ import './styles.css';
 
 const ENGINE_VERSION = '2.25.0';
 const MAX_PIXEL_RATIO = 1.5;
-const REFERENCE_TRANSITION_SECONDS = 0.35;
 
 const canvas = document.querySelector<HTMLCanvasElement>(
   '#application'
@@ -547,7 +546,6 @@ async function startFoundation(): Promise<void> {
   // Activate player movement and camera controls.
   playerController = createPlayerController({
   player: playerRoot,
-  character: loadedCharacter.entity,
   camera: foundationCamera,
   canvas: targetCanvas,
   referenceClips: loadedCharacter.referenceClips,
