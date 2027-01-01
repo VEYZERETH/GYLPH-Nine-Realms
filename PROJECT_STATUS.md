@@ -39,26 +39,26 @@ The old `GYLPH-Integration-Lab` repository remains untouched as a backup/referen
 
 ## Current implementation boundary
 
-The first foundation scene is diagnostic only: camera, light, ground and a rotating marker. It is not a game map or a character prototype. No old prototype runtime has been migrated. The v6 GLB remains at the repository root and will be integrated in Stage 1 under the revised sequence: **Character and animation foundation**.
+The current foundation is a controlled movement/collision test environment, not the final world map. The runtime now creates the original Human Block Vanguard test character from lightweight geometry and a canonical named 22-bone hierarchy plus Root. The approved v6 GLB remains at the repository root, untouched as a backup/reference asset. The new model uses a procedural animation driver for Idle, Walk, Sprint, Jump, Fall, Landing and Collision_Rebound; the existing movement/collision state machine remains in place.
 
 No gameplay feature is marked complete in this clean repository merely because it exists in older prototype code or in the design documents.
 
 
 ## Proposed stylised character follow-up (feature branch)
 
-A feature branch, `feature/stylized-character-foundation`, now contains a proposed continuation of Stage 1:
+The feature branch `feature/stylized-character-foundation` contains the first stylised character integration:
 - The v6 22-joint core naming contract is formalised and checked at runtime.
 - Standard collision and camera settings are passed through a character runtime profile without changing their current values.
 - Empty equipment sockets are created on supported character bones for future rigid gear attachment.
 - A mobile-friendly, developer-only primitive VFX preview is available for blade slash, impact burst and ground slam.
 - Race profile templates are documented for Dwarf, Angel, Snakefolk and Draconic characters.
 
-This is **not yet merged or deployed**. The v6 GLB remains the only loaded game character in this foundation. New race meshes, modular skinned clothing assets, face/eye/mouth variants, wing/tail animation assets and race-specific movement/collision controllers remain future production work. Review the feature branch and its GitHub Actions build before merging.
+The branch now loads the original Human Block Vanguard for movement testing instead of loading the old v6 character. The v6 GLB file remains untouched in the repository. The race meshes, production skinned clothing assets, full face artwork, wing/tail animation assets and race-specific movement/collision controllers remain future production work. The feature is awaiting final build and Android device verification before/after merge.
 
 
 ## Stylised character feature branch
 
-Branch: `feature/stylized-character-foundation` (not yet merged). It preserves the v6 asset and existing movement state machine while introducing a core-rig compatibility report, standard runtime profile, race configuration templates, rigid-equipment sockets and low-cost developer FX previews. Review `STYLIZED-CHARACTER-FOUNDATION.md` and `CHARACTER-ASSET-ACCEPTANCE-CHECKLIST.md`.
+Branch: `feature/stylized-character-foundation`. It preserves the v6 asset file and current movement state machine while loading the new Human Block Vanguard test model. The branch also includes the core-rig compatibility report, standard runtime profile, race configuration templates, rigid-equipment sockets, clothing attachment foundation, simple face variants and low-cost developer FX previews. Review `STYLIZED-CHARACTER-FOUNDATION.md` and `CHARACTER-ASSET-ACCEPTANCE-CHECKLIST.md`.
 ## Clothing and face starter systems
 
 The feature branch now includes a shared-skeleton outfit attachment helper with bone-name checks, a Head face socket, and primitive face-expression variants. Garments must be authored/exported against the same core bone names and bind/rest pose. No production clothing models or texture-based facial artwork are bundled yet.
