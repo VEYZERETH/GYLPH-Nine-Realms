@@ -42,3 +42,15 @@ The old `GYLPH-Integration-Lab` repository remains untouched as a backup/referen
 The first foundation scene is diagnostic only: camera, light, ground and a rotating marker. It is not a game map or a character prototype. No old prototype runtime has been migrated. The v6 GLB remains at the repository root and will be integrated in Stage 1 under the revised sequence: **Character and animation foundation**.
 
 No gameplay feature is marked complete in this clean repository merely because it exists in older prototype code or in the design documents.
+
+
+## Proposed stylised character follow-up (feature branch)
+
+A feature branch, `feature/stylized-character-foundation`, now contains a proposed continuation of Stage 1:
+- The v6 22-joint core naming contract is formalised and checked at runtime.
+- Standard collision and camera settings are passed through a character runtime profile without changing their current values.
+- Empty equipment sockets are created on supported character bones for future rigid gear attachment.
+- A mobile-friendly, developer-only primitive VFX preview is available for blade slash, impact burst and ground slam.
+- Race profile templates are documented for Dwarf, Angel, Snakefolk and Draconic characters.
+
+This is **not yet merged or deployed**. The v6 GLB remains the only loaded game character in this foundation. New race meshes, modular skinned clothing assets, face/eye/mouth variants, wing/tail animation assets and race-specific movement/collision controllers remain future production work. Review the feature branch and its GitHub Actions build before merging.
