@@ -5,13 +5,13 @@
 **Application:** TypeScript + Vite  
 **Initial graphics baseline:** WebGL 2
 
-This is the first runnable application foundation for the clean GYLPH repository. The current scene is a deliberately small diagnostic scene. It is not the Human Kingdom map, a character controller, or a playable game level.
+This is the browser-first GYLPH technical foundation and character/movement preview. The current scene is a controlled test environment, not the final Human Kingdom map or a finished playable game level.
 
 ## What this foundation includes
 
 - A standalone PlayCanvas Engine application using the approved 2.25.0 version.
 - A WebGL 2-first graphics-device setup.
-- A minimal scene with a camera, directional light, ground and rotating diagnostic marker.
+- A test scene with a camera, directional light, ground and collision test props.\n- The approved GYLPH v6 GLB loader, skeleton inspection and embedded reference animation diagnostics.\n- A touch/keyboard player controller with Idle, Walk, Sprint, Jump, Fall and Landing state transitions.\n- A kinematic capsule-style collision test and third-person camera controls.\n- A profile-driven runtime dimensions interface that keeps standard v6 height, collider and camera values unchanged.\n- Named equipment sockets and a capped low-poly combat FX preview for slash, impact burst and ground slam.
 - Runtime diagnostics for renderer, frame rate, canvas dimensions and device pixel ratio.
 - TypeScript checks and a Vite production build.
 - GitHub Actions build and GitHub Pages deployment workflow.
@@ -51,7 +51,7 @@ The published project URL should be:
 
 `https://veyzereth.github.io/GYLPH-Nine-Realms/`
 
-## Stage 0 verification still required
+## Current preview verification
 
 A successful GitHub Actions build is the first automated gate. The owner must then open the published URL on the target Android phone and confirm that the diagnostic scene appears, the status reads `Running`, and the renderer reports `WEBGL2`. The FPS readout is diagnostic only; the final mobile performance target has not yet been approved.
 
@@ -71,3 +71,4 @@ The proposed `feature/stylized-character-foundation` branch adds a reusable char
 - A small developer-only procedural FX preview (blade slash, impact burst and ground slam).
 
 The branch does not replace the original v6 asset or change the movement state machine. The other race profiles are technical templates only; their actual meshes, wing/tail assets, face designs and special movement/collision still need to be authored and tested. See [STYLIZED-CHARACTER-FOUNDATION.md](STYLIZED-CHARACTER-FOUNDATION.md).
+\n## Stylised character and asset pipeline\n\nThe proposed feature branch adds the 22-bone GYLPH core contract, race profile templates, modular rigid-equipment sockets and a developer FX preview. See STYLIZED-CHARACTER-FOUNDATION.md and CHARACTER-ASSET-ACCEPTANCE-CHECKLIST.md. The standard profile is wired to the current player controller; non-standard race profiles are configuration templates until their actual meshes and special controllers are authored.\n
