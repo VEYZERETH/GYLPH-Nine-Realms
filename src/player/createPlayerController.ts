@@ -1,5 +1,6 @@
 import { Entity } from 'playcanvas';
 import type { CharacterClipInfo } from '../character/loadCharacter';
+import { STANDARD_CHARACTER_PROFILE, type CharacterRuntimeTuning } from '../character/characterProfiles';
 import type { AabbCollider } from './kinematicCollision';
 import { capsuleIntersectsAabb, circleOverlapsAabbFootprint, getGroundSurfaceAt, segmentAabbIntersectionT, STAGE2_BOUNDS, STAGE2_COLLIDERS, STAGE2_GROUND_Y } from './kinematicCollision';
 
@@ -9,6 +10,7 @@ interface PlayerControllerOptions {
   camera: Entity;
   canvas: HTMLCanvasElement;
   referenceClips: CharacterClipInfo[];
+  runtime?: CharacterRuntimeTuning;
 }
 
 interface PointerPosition {
@@ -35,7 +37,8 @@ export function createPlayerController({
   character,
   camera,
   canvas,
-  referenceClips
+  referenceClips,
+  runtime = STANDARD_CHARACTER_PROFILE.runtime
 }: PlayerControllerOptions) {
   const stick = document.querySelector<HTMLDivElement>(
     '#move-stick'
@@ -129,8 +132,10 @@ export function createPlayerController({
 
   const TURN_SPEED = 12;
 
-  const PLAYER_RADIUS = 0.36;
-  const PLAYER_HEIGHT = 1.95;
+  // These values are profile-driven. The standard profile intentionally
+  // matches the original Stage 2 controller values exactly.
+  const PLAYER_RADIUS = runtime.collisionRadius;
+  const PLAYER_HEIGHT = runtime.collisionHeight;
   const GRAVITY = 22;
   const JUMP_HEIGHT = 1.35;
   const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
@@ -147,12 +152,12 @@ export function createPlayerController({
   const colliders: readonly AabbCollider[] = STAGE2_COLLIDERS;
 
   // Camera configuration.
-  const MIN_CAMERA_DISTANCE = 2.8;
-  const MAX_CAMERA_DISTANCE = 8.5;
+  const MIN_CAMERA_DISTANCE = runtime.cameraMinDistance;
+  const MAX_CAMERA_DISTANCE = runtime.cameraMaxDistance;
 
   let cameraYaw = 0;
   let cameraPitch = 0.24;
-  let cameraDistance = 4.6;
+  let cameraDistance = runtime.cameraInitialDistance;
 
   // Actual horizontal velocity.
   let velocityX = 0;
@@ -482,7 +487,7 @@ export function createPlayerController({
     const position = player.getPosition();
 
     const targetX = position.x;
-    const targetY = position.y + 1.2;
+    const targetY = position.y + runtime.cameraTargetHeight;
     const targetZ = position.z;
 
     const horizontalDistance =
