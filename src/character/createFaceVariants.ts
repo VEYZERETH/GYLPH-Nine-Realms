@@ -1,4 +1,5 @@
 import { Color, Entity, StandardMaterial } from 'playcanvas';
+import type { CharacterSocketName } from './characterSockets';
 
 export type FaceExpression = 'neutral' | 'determined' | 'hurt' | 'surprised';
 
@@ -70,7 +71,7 @@ export function createSimpleFaceVariant(expression: FaceExpression = 'neutral'):
 
 /** Attach a face variant to a previously-created Head face socket. */
 export function setCharacterFaceVariant(
-  sockets: Map<string, Entity>,
+  sockets: Map<CharacterSocketName, Entity>,
   expression: FaceExpression
 ): Entity | null {
   const socket = sockets.get('face');
